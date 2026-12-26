@@ -1,35 +1,23 @@
-# Mis certificaciones y proyectos personales
+# Adrián López
 
-Web estática (HTML, CSS y JavaScript vanilla, sin frameworks ni build tools) para mostrar mis certificaciones y mis proyectos personales. Con búsqueda, orden por fecha, modo oscuro y soporte ES/EN.
+En mi web reúno mis certificaciones y mis proyectos personales: **[adlopp.github.io/adlopp](https://adlopp.github.io/adlopp/)**
 
-- [Inicio](https://adlopp.github.io/adlopp/)
-- [Ver certificaciones](https://adlopp.github.io/adlopp/certificaciones)
-- [Ver proyectos personales](https://adlopp.github.io/adlopp/proyectos-personales)
+- **[Certificaciones](https://adlopp.github.io/adlopp/certificaciones)**: cursos de Anthropic, LinkedIn Learning, BIG school y Generation España, con su credencial.
+- **[Proyectos personales](https://adlopp.github.io/adlopp/proyectos-personales)**: los iré añadiendo poco a poco.
 
-Aún no están todos mis proyectos: los iré añadiendo poco a poco.
+**Proyecto destacado:** [Wildpedia](https://adlopp.github.io/Wildpedia/), una guía ilustrada de 50 animales hecha con HTML, CSS y JavaScript ([código](https://github.com/adlopp/Wildpedia)).
 
-## Añadir una certificación o un proyecto
-
-Los datos se editan en un único archivo por sección:
-
-- Certificaciones: [`certifications.js`](certifications.js)
-- Proyectos personales: [`projects.js`](projects.js)
+**Contacto:** [LinkedIn](https://linkedin.com/in/adlopp)
 
 ---
 
-# My certifications and personal projects
+## English
 
-Static site (vanilla HTML, CSS and JavaScript, no frameworks or build tools) showcasing my certifications and personal projects. With search, date sorting, dark mode, and ES/EN support.
+My website brings together my certifications and personal projects: **[adlopp.github.io/adlopp](https://adlopp.github.io/adlopp/)**
 
-- [Home](https://adlopp.github.io/adlopp/)
-- [View certifications](https://adlopp.github.io/adlopp/certificaciones)
-- [View personal projects](https://adlopp.github.io/adlopp/proyectos-personales)
+- **[Certifications](https://adlopp.github.io/adlopp/certificaciones)**: courses from Anthropic, LinkedIn Learning, BIG school and Generation España, with their credentials.
+- **[Personal projects](https://adlopp.github.io/adlopp/proyectos-personales)**: I will be adding them little by little.
 
-Not all my projects are there yet: I will be adding them little by little.
+**Featured project:** [Wildpedia](https://adlopp.github.io/Wildpedia/), an illustrated guide to 50 animals built with HTML, CSS and JavaScript ([code](https://github.com/adlopp/Wildpedia)).
 
-## Adding a certification or a project
-
-Data is edited in a single file per section:
-
-- Certifications: [`certifications.js`](certifications.js)
-- Personal projects: [`projects.js`](projects.js)
+**Contact:** [LinkedIn](https://linkedin.com/in/adlopp)
