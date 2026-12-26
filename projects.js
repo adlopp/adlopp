@@ -73,9 +73,20 @@ const PROJECTS = [
     }
   },
   {
-    id: "placeholder-4",
-    placeholder: true,
-    title: { es: "Proyecto 4", en: "Project 4" }
+    id: "impostor",
+    title: { es: "Impostor", en: "Impostor" },
+    type: "game",
+    tech: "HTML, CSS, JavaScript",
+    date: "2026-10-19",
+    repoUrl: "https://github.com/adlopp/impostor",
+    demoUrl: "https://adlopp.github.io/impostor/",
+    image: "assets/impostor.webp",
+    images: ["assets/impostor-1.webp", "assets/impostor-2.webp", "assets/impostor-3.webp"],
+    phoneShots: true,
+    description: {
+      es: "Juego del impostor para 3 a 12 personas con un solo móvil, que se va pasando por turnos. Todos ven la palabra secreta menos el impostor, que solo recibe una pista; después toca debatir y votar. Tiene seis categorías y una mezcla de todas. Está pensado para el móvil, donde se puede instalar como una app.",
+      en: "A find-the-impostor party game for 3 to 12 people sharing a single phone, passed around in turns. Everyone sees the secret word except the impostor, who only gets a hint; then it is time to debate and vote. It has six categories plus a mix of them all. It is designed for phones, where it can be installed as an app. The game itself is in Spanish."
+    }
   },
   {
     id: "placeholder-5",

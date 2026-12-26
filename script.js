@@ -33,7 +33,7 @@ const I18N = {
     projects: {
       pageTitle: "Proyectos personales | Adrián López",
       siteTitle: "Proyectos personales",
-      heroSubtitle: "Proyectos que he hecho por mi cuenta, con enlace al código.",
+      heroSubtitle: "Selección de proyectos web, juegos y herramientas, con acceso al código.",
       searchPlaceholder: "Buscar proyectos...",
       sortOldest: "Más antiguos",
       groupLabel: "Tipo de proyecto",
@@ -87,7 +87,7 @@ const I18N = {
     projects: {
       pageTitle: "Personal projects | Adrián López",
       siteTitle: "Personal projects",
-      heroSubtitle: "Projects I have built on my own, with links to the code.",
+      heroSubtitle: "A selection of websites, games and tools, with access to the source code.",
       searchPlaceholder: "Search projects...",
       groupLabel: "Project type",
       groupAll: "All types",
