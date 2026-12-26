@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="pageTitle">Certificaciones | Adrián López</title>
+<meta name="description" content="Certificaciones de Adrián López. Cursos y certificaciones que he completado, con su credencial.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="./" class="brand">Adrián López</a>
+    <nav class="site-nav">
+      <a href="certificaciones" aria-current="page" data-i18n="navCertifications">Certificaciones</a>
+      <a href="proyectos-personales" data-i18n="navProjects">Proyectos personales</a>
+    </nav>
+    <div class="header-actions">
+      <button id="langToggle" type="button" class="header-btn" data-i18n-label="langLabel" aria-label="Cambiar a inglés">EN</button>
+      <button id="themeToggle" type="button" class="header-btn" data-i18n-label="themeLabel" aria-label="Cambiar tema">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div>
+      <h1 data-i18n="siteTitle">Certificaciones</h1>
+      <p data-i18n="heroSubtitle">Cursos y certificaciones que he completado, con su credencial.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="controls">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar certificaciones...">
+      <button id="searchClear" type="button" class="search-clear hidden" data-i18n-label="clearLabel" aria-label="Borrar búsqueda">&times;</button>
+      <div id="searchSuggestions" class="search-suggestions hidden"></div>
+    </div>
+    <button id="sortToggle" class="btn">
+      <span id="sortIcon">↓</span> <span id="sortLabel" data-i18n="sortNewest">Más recientes</span>
+    </button>
+    <div class="issuer-filter-wrap">
+      <button id="issuerToggle" class="btn">
+        <span id="issuerLabel" data-i18n="issuerAll">Todos los emisores</span> <span>▾</span>
+      </button>
+      <div id="issuerDropdown" class="search-suggestions hidden"></div>
+    </div>
+  </section>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+
+  <div class="load-more-wrap">
+    <button id="loadMoreBtn" type="button" class="btn hidden" data-i18n="loadMore">Cargar más</button>
+  </div>
+
+  <p id="emptyState" class="empty-state hidden" data-i18n="emptyState">No se encontraron certificaciones.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p data-i18n="footerContact">Información de contacto</p>
+    <div class="contact-links">
+      <a href="https://github.com/adlopp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/adlopp" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="mailto:adlopezpe@gmail.com">adlopezpe@gmail.com</a>
+      <a href="tel:+34625890482">+34 625 89 04 82</a>
+    </div>
+  </div>
+</footer>
+
+<div id="easterEggOverlay" class="easter-egg-overlay hidden">
+  <img id="easterEggImage" src="assets/image.png" alt="">
+  <audio id="easterEggAudio" src="assets/easter-egg.mp3" preload="auto"></audio>
+</div>
+
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button id="modalClose" class="modal-close" data-i18n-label="closeLabel" aria-label="Cerrar">&times;</button>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="certifications.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

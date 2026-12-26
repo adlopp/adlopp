@@ -18,11 +18,17 @@ const I18N = {
     navCertifications: "Certificaciones",
     navProjects: "Proyectos personales",
     footerContact: "Información de contacto",
+    contactEmail: "Correo",
+    contactPhone: "Teléfono",
+    home: {
+      pageTitle: "Adrián López",
+      heroSubtitle: "Aquí reúno mis certificaciones y mis proyectos personales."
+    },
     langLabel: "Cambiar a inglés",
     themeLabel: "Cambiar tema",
     clearLabel: "Borrar búsqueda",
     closeLabel: "Cerrar",
-    // Textos que cambian en la página de proyectos (projects.html)
+    // Textos que cambian en la página de proyectos (proyectos-personales.html)
     projects: {
       pageTitle: "Proyectos personales | Adrián López",
       siteTitle: "Proyectos personales",
@@ -59,6 +65,12 @@ const I18N = {
     navCertifications: "Certifications",
     navProjects: "Personal projects",
     footerContact: "Contact information",
+    contactEmail: "Email",
+    contactPhone: "Phone",
+    home: {
+      pageTitle: "Adrián López",
+      heroSubtitle: "My certifications and personal projects, in one place."
+    },
     langLabel: "Switch to Spanish",
     themeLabel: "Change theme",
     clearLabel: "Clear search",
@@ -81,9 +93,11 @@ const I18N = {
   }
 };
 
-// La misma lógica sirve a index.html (certificaciones) y projects.html (proyectos)
-const IS_PROJECTS = document.body.dataset.page === "projects";
-const ITEMS = IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
+// La misma lógica sirve a las tres páginas: inicio, certificaciones y proyectos
+const PAGE = document.body.dataset.page || "certifications";
+const IS_HOME = PAGE === "home";
+const IS_PROJECTS = PAGE === "projects";
+const ITEMS = IS_HOME ? [] : IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
 
 const INITIAL_VISIBLE = 9;
 const LOAD_MORE_STEP = 3;
@@ -97,7 +111,7 @@ let lastFocused = null;
 
 function t(key) {
   const texts = I18N[currentLang];
-  return (IS_PROJECTS && texts.projects[key]) || texts[key] || key;
+  return (texts[PAGE] && texts[PAGE][key]) || texts[key] || key;
 }
 
 function localized(field) {
@@ -125,6 +139,7 @@ function applyI18n() {
     el.setAttribute("aria-label", t(el.dataset.i18nLabel));
   });
   document.getElementById("langToggle").textContent = currentLang === "es" ? "EN" : "ES";
+  if (IS_HOME) return;
   updateSortButton();
   if (!IS_PROJECTS && issuerFilter === "all") {
     document.getElementById("issuerLabel").textContent = t("issuerAll");
@@ -163,6 +178,7 @@ function toggleLang() {
   currentLang = currentLang === "es" ? "en" : "es";
   localStorage.setItem("lang", currentLang);
   applyI18n();
+  if (IS_HOME) return;
   renderStats();
   renderIssuerDropdown();
   renderCards();
@@ -410,9 +426,21 @@ function closeEasterEgg() {
   audio.currentTime = 0;
 }
 
+// Las URLs sin .html las resuelve GitHub Pages; al abrir los archivos en local hay que ponerlo
+function fixLocalLinks() {
+  if (location.protocol !== "file:") return;
+  const files = {
+    "./": "index.html",
+    "certificaciones": "certificaciones.html",
+    "proyectos-personales": "proyectos-personales.html"
+  };
+  document.querySelectorAll("a[href]").forEach(a => {
+    const file = files[a.getAttribute("href")];
+    if (file) a.setAttribute("href", file);
+  });
+}
+
 function initEvents() {
-  document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-  document.getElementById("langToggle").addEventListener("click", toggleLang);
   document.getElementById("sortToggle").addEventListener("click", toggleSortOrder);
   document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
   if (!IS_PROJECTS) document.getElementById("issuerToggle").addEventListener("click", toggleIssuerDropdown);
@@ -449,7 +477,11 @@ function initEvents() {
 }
 
 function init() {
+  fixLocalLinks();
+  document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+  document.getElementById("langToggle").addEventListener("click", toggleLang);
   applyI18n();
+  if (IS_HOME) return;
   renderStats();
   renderIssuerDropdown();
   renderCards();

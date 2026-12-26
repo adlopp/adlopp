@@ -3,20 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="pageTitle">Certificaciones | Adrián López</title>
-<meta name="description" content="Certificaciones de Adrián López. Cursos y certificaciones que he completado, con su credencial.">
+<title data-i18n="pageTitle">Adrián López</title>
+<meta name="description" content="Certificaciones, proyectos personales y contacto de Adrián López.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 </head>
-<body>
+<body data-page="home">
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand">Adrián López</a>
-    <nav class="site-nav">
-      <a href="index.html" aria-current="page" data-i18n="navCertifications">Certificaciones</a>
-      <a href="projects.html" data-i18n="navProjects">Proyectos personales</a>
-    </nav>
     <div class="header-actions">
       <button id="langToggle" type="button" class="header-btn" data-i18n-label="langLabel" aria-label="Cambiar a inglés">EN</button>
       <button id="themeToggle" type="button" class="header-btn" data-i18n-label="themeLabel" aria-label="Cambiar tema">
@@ -27,66 +22,25 @@
   </div>
 </header>
 
-<main>
-  <section class="intro">
-    <div>
-      <h1 data-i18n="siteTitle">Certificaciones</h1>
-      <p data-i18n="heroSubtitle">Cursos y certificaciones que he completado, con su credencial.</p>
-    </div>
-    <div class="stats" id="stats"></div>
+<main class="home">
+  <h1>Adrián López</h1>
+  <p data-i18n="heroSubtitle">Aquí reúno mis certificaciones y mis proyectos personales.</p>
+  <nav class="home-links">
+    <a href="certificaciones" class="btn btn-primary" data-i18n="navCertifications">Certificaciones</a>
+    <a href="proyectos-personales" class="btn btn-primary" data-i18n="navProjects">Proyectos personales</a>
+  </nav>
+
+  <section class="home-contact">
+    <h2 data-i18n="footerContact">Información de contacto</h2>
+    <dl>
+      <div><dt data-i18n="contactEmail">Correo</dt><dd><a href="mailto:adlopezpe@gmail.com">adlopezpe@gmail.com</a></dd></div>
+      <div><dt data-i18n="contactPhone">Teléfono</dt><dd><a href="tel:+34625890482">+34 625 89 04 82</a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/adlopp" target="_blank" rel="noopener noreferrer">linkedin.com/in/adlopp</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href="https://github.com/adlopp" target="_blank" rel="noopener noreferrer">github.com/adlopp</a></dd></div>
+    </dl>
   </section>
-
-  <section class="controls">
-    <div class="search-wrap">
-      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar certificaciones...">
-      <button id="searchClear" type="button" class="search-clear hidden" data-i18n-label="clearLabel" aria-label="Borrar búsqueda">&times;</button>
-      <div id="searchSuggestions" class="search-suggestions hidden"></div>
-    </div>
-    <button id="sortToggle" class="btn">
-      <span id="sortIcon">↓</span> <span id="sortLabel" data-i18n="sortNewest">Más recientes</span>
-    </button>
-    <div class="issuer-filter-wrap">
-      <button id="issuerToggle" class="btn">
-        <span id="issuerLabel" data-i18n="issuerAll">Todos los emisores</span> <span>▾</span>
-      </button>
-      <div id="issuerDropdown" class="search-suggestions hidden"></div>
-    </div>
-  </section>
-
-  <section class="cards-grid" id="cardsGrid"></section>
-
-  <div class="load-more-wrap">
-    <button id="loadMoreBtn" type="button" class="btn hidden" data-i18n="loadMore">Cargar más</button>
-  </div>
-
-  <p id="emptyState" class="empty-state hidden" data-i18n="emptyState">No se encontraron certificaciones.</p>
 </main>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p data-i18n="footerContact">Información de contacto</p>
-    <div class="contact-links">
-      <a href="https://github.com/adlopp" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://linkedin.com/in/adlopp" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="mailto:adlopezpe@gmail.com">adlopezpe@gmail.com</a>
-      <a href="tel:+34625890482">+34 625 89 04 82</a>
-    </div>
-  </div>
-</footer>
-
-<div id="easterEggOverlay" class="easter-egg-overlay hidden">
-  <img id="easterEggImage" src="assets/image.png" alt="">
-  <audio id="easterEggAudio" src="assets/easter-egg.mp3" preload="auto"></audio>
-</div>
-
-<div id="modalOverlay" class="modal-overlay hidden">
-  <div class="modal" role="dialog" aria-modal="true">
-    <button id="modalClose" class="modal-close" data-i18n-label="closeLabel" aria-label="Cerrar">&times;</button>
-    <div id="modalBody" class="modal-body"></div>
-  </div>
-</div>
-
-<script src="certifications.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
