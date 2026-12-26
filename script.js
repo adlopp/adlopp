@@ -99,6 +99,9 @@ const IS_HOME = PAGE === "home";
 const IS_PROJECTS = PAGE === "projects";
 const ITEMS = IS_HOME ? [] : IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
 
+// Mientras sea false, el contador de proyectos muestra "-" aunque ya haya proyectos
+const SHOW_PROJECT_COUNT = false;
+
 const INITIAL_VISIBLE = 9;
 const LOAD_MORE_STEP = 3;
 
@@ -186,7 +189,7 @@ function toggleLang() {
 
 function renderStats() {
   if (IS_PROJECTS) {
-    const total = ITEMS.filter(p => !p.placeholder).length;
+    const total = SHOW_PROJECT_COUNT ? ITEMS.filter(p => !p.placeholder).length : 0;
     document.getElementById("stats").innerHTML = `
       <div class="stat"><div class="value">${total || "-"}</div><div class="label">${t(total === 1 ? "statOne" : "statTotal")}</div></div>
     `;
