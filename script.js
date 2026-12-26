@@ -394,7 +394,12 @@ function openModal(cert) {
     });
   }
   lastFocused = document.activeElement;
+  // Al bloquear el scroll de la página, el hueco de su barra se compensa para que no salte
+  const root = document.documentElement;
+  document.body.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
+  root.classList.add("modal-open");
   overlay.classList.remove("hidden");
+  overlay.scrollTop = 0;
   document.getElementById("modalClose").focus();
 }
 
@@ -402,6 +407,8 @@ function closeModal() {
   const overlay = document.getElementById("modalOverlay");
   if (overlay.classList.contains("hidden")) return;
   overlay.classList.add("hidden");
+  document.documentElement.classList.remove("modal-open");
+  document.body.style.paddingRight = "";
   if (lastFocused) lastFocused.focus();
 }
 

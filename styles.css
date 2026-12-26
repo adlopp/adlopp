@@ -517,21 +517,22 @@ button, input { font: inherit; }
   inset: 0;
   z-index: 50;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 20px;
+  overflow-y: auto;
   background: rgba(16, 26, 22, 0.6);
 }
+
+/* El scroll va en el fondo, no en la ficha: dentro, la barra dejaba una franja junto a la imagen */
+html.modal-open { overflow: hidden; }
 
 .modal {
   position: relative;
   width: 100%;
   max-width: 500px;
-  max-height: 88vh;
-  overflow-y: auto;
+  margin: auto;
+  overflow: hidden;
   padding: 28px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
@@ -593,7 +594,7 @@ button, input { font: inherit; }
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .gallery-phone {
@@ -604,6 +605,7 @@ button, input { font: inherit; }
 
 .gallery-phone img {
   width: auto;
+  object-fit: contain;
   max-width: 100%;
   margin: 0 auto;
   border-radius: 12px;
