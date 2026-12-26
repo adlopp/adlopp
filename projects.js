@@ -18,7 +18,9 @@
 //
 // Opcionales:
 //   images: ["assets/a.webp", "assets/b.webp"]  varias capturas, con flechas al abrirlo
+//   phoneShots: true                            las capturas son verticales, de móvil
 //   downloadUrl: "https://..."                  botón "Descargar"
+//   note: { es: "...", en: "..." }              aviso destacado al abrirlo
 //
 // El aviso de la página desaparece solo cuando no queda ningún hueco.
 const PROJECTS = [
@@ -52,9 +54,23 @@ const PROJECTS = [
     }
   },
   {
-    id: "placeholder-3",
-    placeholder: true,
-    title: { es: "Proyecto 3", en: "Project 3" }
+    id: "evaflix",
+    title: { es: "Evaflix", en: "Evaflix" },
+    type: "tool",
+    tech: "React, TypeScript, Firebase",
+    date: "2026-12-11",
+    repoUrl: "https://github.com/adlopp/evaflix",
+    image: "assets/evaflix.webp",
+    images: ["assets/evaflix-1.webp", "assets/evaflix-2.webp", "assets/evaflix-3.webp"],
+    phoneShots: true,
+    description: {
+      es: "App web para puntuar películas y series entre varias personas y comparar las notas. Las series se pueden puntuar por temporadas o por capítulos, y hay una lista de pendientes compartida. Está pensada sobre todo para el móvil, donde se puede instalar como una app. Usa Firebase como base de datos y para las cuentas de usuario.",
+      en: "A web app for rating films and series with other people and comparing scores. Series can be rated by season or by episode, and there is a shared watchlist. It is designed mainly for phones, where it can be installed as an app. It uses Firebase as its database and for user accounts."
+    },
+    note: {
+      es: "Es un proyecto cerrado: para entrar, yo, como administrador, tengo que darte acceso. Lo que enseño aquí es una muestra, con capturas hechas desde el móvil.",
+      en: "This is a closed project: I am the administrator and have to give you access before you can get in. What I show here is a sample, with screenshots taken on a phone."
+    }
   },
   {
     id: "placeholder-4",

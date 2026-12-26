@@ -338,9 +338,9 @@ function loadMore() {
   loadMoreBtn.classList.toggle("hidden", visibleCount >= fullList.length);
 }
 
-function galleryHtml() {
+function galleryHtml(phoneShots) {
   return `
-    <div class="gallery">
+    <div class="gallery ${phoneShots ? "gallery-phone" : ""}">
       <img id="galleryImage" src="" alt="">
       <button type="button" class="gallery-btn gallery-prev" data-step="-1" aria-label="${t("prevShot")}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -378,10 +378,11 @@ function openModal(cert) {
     `<a class="btn ${i === 0 ? "btn-primary" : ""}" href="${url}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`
   ).join("");
   body.innerHTML = `
-    ${cert.placeholder ? "" : hasGallery ? galleryHtml() : cardImageHtml(cert)}
+    ${cert.placeholder || !(cert.image || hasGallery) ? "" : hasGallery ? galleryHtml(cert.phoneShots) : cardImageHtml(cert)}
     <h2>${localized(cert.title)}</h2>
     <div class="issuer">${subtitle(cert)}</div>
     ${description ? `<p>${description}</p>` : ""}
+    ${cert.note ? `<p class="note">${localized(cert.note)}</p>` : ""}
     ${cert.date ? `<div class="meta-row"><span>${t(IS_PROJECTS ? "projectDate" : "issuedOn")}</span><span>${formatDate(cert.date)}</span></div>` : ""}
     ${cert.credentialId ? `<div class="meta-row"><span>${t("credentialId")}</span><span>${cert.credentialId}</span></div>` : ""}
     <div class="modal-links">${links}</div>
