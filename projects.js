@@ -18,9 +18,17 @@
 // El aviso de la página desaparece solo cuando no queda ningún hueco.
 const PROJECTS = [
   {
-    id: "placeholder-1",
-    placeholder: true,
-    title: { es: "Proyecto 1", en: "Project 1" }
+    id: "wildpedia",
+    title: { es: "Wildpedia", en: "Wildpedia" },
+    tech: "HTML, CSS, JavaScript",
+    date: "2026-06-26",
+    repoUrl: "https://github.com/adlopp/Wildpedia",
+    demoUrl: "https://adlopp.github.io/Wildpedia/",
+    image: "assets/wildpedia.webp",
+    description: {
+      es: "Guía ilustrada de 50 animales, cada uno con su hábitat, dieta y esperanza de vida. Tiene buscador por nombre común o científico, filtros por categoría y favoritos. Está en español e inglés, no usa frameworks e incluye tests automáticos.",
+      en: "An illustrated guide to 50 animals, each with its habitat, diet and lifespan. It has search by common or scientific name, category filters and favorites. Available in Spanish and English, built without frameworks and covered by automated tests."
+    }
   },
   {
     id: "placeholder-2",

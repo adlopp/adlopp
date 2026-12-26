@@ -1,8 +1,8 @@
 const I18N = {
   es: {
-    pageTitle: "Certificaciones",
+    pageTitle: "Certificaciones | Adrián López",
     siteTitle: "Certificaciones",
-    heroSubtitle: "Un registro visual de mis certificaciones.",
+    heroSubtitle: "Cursos y certificaciones que he completado, con su credencial.",
     searchPlaceholder: "Buscar certificaciones...",
     sortNewest: "Más recientes",
     sortOldest: "Más antiguas",
@@ -18,27 +18,32 @@ const I18N = {
     navCertifications: "Certificaciones",
     navProjects: "Proyectos personales",
     footerContact: "Información de contacto",
+    langLabel: "Cambiar a inglés",
+    themeLabel: "Cambiar tema",
+    clearLabel: "Borrar búsqueda",
+    closeLabel: "Cerrar",
     // Textos que cambian en la página de proyectos (projects.html)
     projects: {
-      pageTitle: "Proyectos personales",
+      pageTitle: "Proyectos personales | Adrián López",
       siteTitle: "Proyectos personales",
-      heroSubtitle: "Un registro visual de mis proyectos personales.",
+      heroSubtitle: "Proyectos que he hecho por mi cuenta, con enlace al código y a la web.",
       searchPlaceholder: "Buscar proyectos...",
       sortOldest: "Más antiguos",
       emptyState: "No se encontraron proyectos.",
       statTotal: "Proyectos",
-      projectsNotice: "Los proyectos aún no han sido trasladados a esta web.",
+      statOne: "Proyecto",
+      projectsNotice: "Aún no he trasladado todos mis proyectos a esta web.",
       comingSoon: "Próximamente",
       placeholderDescription: "Este proyecto aún no ha sido trasladado a esta web.",
       projectDate: "Fecha",
       repoLink: "Ver código",
-      demoLink: "Ver proyecto"
+      demoLink: "Ver web"
     }
   },
   en: {
-    pageTitle: "Certifications",
+    pageTitle: "Certifications | Adrián López",
     siteTitle: "Certifications",
-    heroSubtitle: "A visual record of my certifications.",
+    heroSubtitle: "Courses and certifications I have completed, with their credentials.",
     searchPlaceholder: "Search certifications...",
     sortNewest: "Newest first",
     sortOldest: "Oldest first",
@@ -54,19 +59,24 @@ const I18N = {
     navCertifications: "Certifications",
     navProjects: "Personal projects",
     footerContact: "Contact information",
+    langLabel: "Switch to Spanish",
+    themeLabel: "Change theme",
+    clearLabel: "Clear search",
+    closeLabel: "Close",
     projects: {
-      pageTitle: "Personal projects",
+      pageTitle: "Personal projects | Adrián López",
       siteTitle: "Personal projects",
-      heroSubtitle: "A visual record of my personal projects.",
+      heroSubtitle: "Projects I have built on my own, with links to the code and the site.",
       searchPlaceholder: "Search projects...",
       emptyState: "No projects found.",
       statTotal: "Projects",
-      projectsNotice: "The projects have not been moved to this site yet.",
+      statOne: "Project",
+      projectsNotice: "I have not moved all my projects to this site yet.",
       comingSoon: "Coming soon",
       placeholderDescription: "This project has not been moved to this site yet.",
       projectDate: "Date",
       repoLink: "View code",
-      demoLink: "View project"
+      demoLink: "View site"
     }
   }
 };
@@ -83,6 +93,7 @@ let currentSearch = "";
 let sortOrder = "desc";
 let visibleCount = INITIAL_VISIBLE;
 let issuerFilter = "all";
+let lastFocused = null;
 
 function t(key) {
   const texts = I18N[currentLang];
@@ -110,6 +121,10 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
+  document.querySelectorAll("[data-i18n-label]").forEach(el => {
+    el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+  });
+  document.getElementById("langToggle").textContent = currentLang === "es" ? "EN" : "ES";
   updateSortButton();
   if (!IS_PROJECTS && issuerFilter === "all") {
     document.getElementById("issuerLabel").textContent = t("issuerAll");
@@ -137,18 +152,11 @@ function formatDate(dateStr) {
   });
 }
 
-function initTheme() {
-  const saved = localStorage.getItem("theme") || "light";
-  document.documentElement.setAttribute("data-theme", saved);
-  document.getElementById("themeToggle").textContent = saved === "dark" ? "☀️" : "🌙";
-}
-
 function toggleTheme() {
   const current = document.documentElement.getAttribute("data-theme");
   const next = current === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("theme", next);
-  document.getElementById("themeToggle").textContent = next === "dark" ? "☀️" : "🌙";
 }
 
 function toggleLang() {
@@ -164,7 +172,7 @@ function renderStats() {
   if (IS_PROJECTS) {
     const total = ITEMS.filter(p => !p.placeholder).length;
     document.getElementById("stats").innerHTML = `
-      <div class="stat"><div class="value">${total || "-"}</div><div class="label">${t("statTotal")}</div></div>
+      <div class="stat"><div class="value">${total || "-"}</div><div class="label">${t(total === 1 ? "statOne" : "statTotal")}</div></div>
     `;
     document.getElementById("projectsNotice").classList.toggle("hidden", !ITEMS.some(p => p.placeholder));
     return;
@@ -218,25 +226,32 @@ function toggleIssuerDropdown() {
   document.getElementById("issuerDropdown").classList.toggle("hidden");
 }
 
-function cardImageHtml(cert) {
-  if (cert.image) {
-    return `<img class="card-image" src="${cert.image}" alt="${localized(cert.title)}">`;
+function cardImageHtml(item) {
+  const className = IS_PROJECTS ? "cover" : "logo-image";
+  if (item.image) {
+    return `<img class="${className}" src="${item.image}" alt="">`;
   }
-  const icon = cert.placeholder ? "🚧" : IS_PROJECTS ? "💻" : "🏅";
-  return `<div class="card-image">${icon}</div>`;
+  return IS_PROJECTS ? `<div class="cover"></div>` : "";
 }
 
-function buildCard(cert) {
+function buildCard(item) {
   const card = document.createElement("article");
-  card.className = "card";
-  card.dataset.id = cert.id;
+  card.className = item.placeholder ? "card card-placeholder" : "card";
+  card.dataset.id = item.id;
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
   card.innerHTML = `
-    ${cardImageHtml(cert)}
-    <h3>${localized(cert.title)}</h3>
-    <div class="issuer">${subtitle(cert)}</div>
-    <div class="date">${formatDate(cert.date)}</div>
+    ${cardImageHtml(item)}
+    <h3>${localized(item.title)}</h3>
+    <div class="card-meta"><span>${subtitle(item)}</span><span class="date">${formatDate(item.date)}</span></div>
   `;
-  card.addEventListener("click", () => openModal(cert));
+  card.addEventListener("click", () => openModal(item));
+  card.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openModal(item);
+    }
+  });
   return card;
 }
 
@@ -259,7 +274,6 @@ function renderCards() {
 
   list.forEach(cert => grid.appendChild(buildCard(cert)));
 
-  observeCards();
 }
 
 function loadMore() {
@@ -273,42 +287,38 @@ function loadMore() {
   newCerts.forEach(cert => grid.appendChild(buildCard(cert)));
 
   loadMoreBtn.classList.toggle("hidden", visibleCount >= fullList.length);
-  observeCards();
-}
-
-function observeCards() {
-  const cards = document.querySelectorAll(".card");
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  cards.forEach(card => observer.observe(card));
 }
 
 function openModal(cert) {
   const overlay = document.getElementById("modalOverlay");
   const body = document.getElementById("modalBody");
   const description = cert.placeholder ? t("placeholderDescription") : localized(cert.description);
+  const links = [
+    [cert.credentialUrl, "verifyLink"],
+    [cert.demoUrl, "demoLink"],
+    [cert.repoUrl, "repoLink"]
+  ].filter(([url]) => url).map(([url, label], i) =>
+    `<a class="btn ${i === 0 ? "btn-primary" : ""}" href="${url}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`
+  ).join("");
   body.innerHTML = `
-    ${cardImageHtml(cert)}
+    ${cert.placeholder ? "" : cardImageHtml(cert)}
     <h2>${localized(cert.title)}</h2>
     <div class="issuer">${subtitle(cert)}</div>
     ${description ? `<p>${description}</p>` : ""}
     ${cert.date ? `<div class="meta-row"><span>${t(IS_PROJECTS ? "projectDate" : "issuedOn")}</span><span>${formatDate(cert.date)}</span></div>` : ""}
     ${cert.credentialId ? `<div class="meta-row"><span>${t("credentialId")}</span><span>${cert.credentialId}</span></div>` : ""}
-    ${cert.credentialUrl ? `<a class="verify-link" href="${cert.credentialUrl}" target="_blank" rel="noopener noreferrer">${t("verifyLink")}</a>` : ""}
-    ${cert.demoUrl ? `<a class="verify-link" href="${cert.demoUrl}" target="_blank" rel="noopener noreferrer">${t("demoLink")}</a>` : ""}
-    ${cert.repoUrl ? `<a class="verify-link" href="${cert.repoUrl}" target="_blank" rel="noopener noreferrer">${t("repoLink")}</a>` : ""}
+    <div class="modal-links">${links}</div>
   `;
+  lastFocused = document.activeElement;
   overlay.classList.remove("hidden");
+  document.getElementById("modalClose").focus();
 }
 
 function closeModal() {
-  document.getElementById("modalOverlay").classList.add("hidden");
+  const overlay = document.getElementById("modalOverlay");
+  if (overlay.classList.contains("hidden")) return;
+  overlay.classList.add("hidden");
+  if (lastFocused) lastFocused.focus();
 }
 
 function renderSearchSuggestions() {
@@ -401,19 +411,6 @@ function closeEasterEgg() {
 }
 
 function initEvents() {
-  document.getElementById("logoHome").addEventListener("click", () => {
-    document.getElementById("searchInput").value = "";
-    currentSearch = "";
-    if (!IS_PROJECTS) {
-      issuerFilter = "all";
-      document.getElementById("issuerLabel").textContent = t("issuerAll");
-    }
-    visibleCount = INITIAL_VISIBLE;
-    updateSearchClearVisibility();
-    document.getElementById("searchSuggestions").classList.add("hidden");
-    renderCards();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
   document.getElementById("themeToggle").addEventListener("click", toggleTheme);
   document.getElementById("langToggle").addEventListener("click", toggleLang);
   document.getElementById("sortToggle").addEventListener("click", toggleSortOrder);
@@ -452,7 +449,6 @@ function initEvents() {
 }
 
 function init() {
-  initTheme();
   applyI18n();
   renderStats();
   renderIssuerDropdown();
