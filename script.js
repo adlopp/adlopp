@@ -14,7 +14,26 @@ const I18N = {
     statIssuers: "Emisores",
     credentialId: "ID de credencial",
     issuedOn: "Emitido",
-    verifyLink: "Ver credencial"
+    verifyLink: "Ver credencial",
+    navCertifications: "Certificaciones",
+    navProjects: "Proyectos personales",
+    footerContact: "Información de contacto",
+    // Textos que cambian en la página de proyectos (projects.html)
+    projects: {
+      pageTitle: "Proyectos personales",
+      siteTitle: "Proyectos personales",
+      heroSubtitle: "Un registro visual de mis proyectos personales.",
+      searchPlaceholder: "Buscar proyectos...",
+      sortOldest: "Más antiguos",
+      emptyState: "No se encontraron proyectos.",
+      statTotal: "Proyectos",
+      projectsNotice: "Los proyectos aún no han sido trasladados a esta web.",
+      comingSoon: "Próximamente",
+      placeholderDescription: "Este proyecto aún no ha sido trasladado a esta web.",
+      projectDate: "Fecha",
+      repoLink: "Ver código",
+      demoLink: "Ver proyecto"
+    }
   },
   en: {
     pageTitle: "Certifications",
@@ -31,9 +50,30 @@ const I18N = {
     statIssuers: "Issuers",
     credentialId: "Credential ID",
     issuedOn: "Issued",
-    verifyLink: "View credential"
+    verifyLink: "View credential",
+    navCertifications: "Certifications",
+    navProjects: "Personal projects",
+    footerContact: "Contact information",
+    projects: {
+      pageTitle: "Personal projects",
+      siteTitle: "Personal projects",
+      heroSubtitle: "A visual record of my personal projects.",
+      searchPlaceholder: "Search projects...",
+      emptyState: "No projects found.",
+      statTotal: "Projects",
+      projectsNotice: "The projects have not been moved to this site yet.",
+      comingSoon: "Coming soon",
+      placeholderDescription: "This project has not been moved to this site yet.",
+      projectDate: "Date",
+      repoLink: "View code",
+      demoLink: "View project"
+    }
   }
 };
+
+// La misma lógica sirve a index.html (certificaciones) y projects.html (proyectos)
+const IS_PROJECTS = document.body.dataset.page === "projects";
+const ITEMS = IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
 
 const INITIAL_VISIBLE = 9;
 const LOAD_MORE_STEP = 3;
@@ -45,7 +85,8 @@ let visibleCount = INITIAL_VISIBLE;
 let issuerFilter = "all";
 
 function t(key) {
-  return I18N[currentLang][key] || key;
+  const texts = I18N[currentLang];
+  return (IS_PROJECTS && texts.projects[key]) || texts[key] || key;
 }
 
 function localized(field) {
@@ -53,6 +94,12 @@ function localized(field) {
     return field[currentLang] || field.es || field.en || "";
   }
   return field || "";
+}
+
+// Segunda línea de la tarjeta: emisor (certificación) o tecnologías (proyecto)
+function subtitle(item) {
+  if (item.placeholder) return t("comingSoon");
+  return (IS_PROJECTS ? item.tech : item.issuer) || "";
 }
 
 function applyI18n() {
@@ -64,7 +111,7 @@ function applyI18n() {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
   updateSortButton();
-  if (issuerFilter === "all") {
+  if (!IS_PROJECTS && issuerFilter === "all") {
     document.getElementById("issuerLabel").textContent = t("issuerAll");
   }
 }
@@ -114,32 +161,43 @@ function toggleLang() {
 }
 
 function renderStats() {
-  const issuers = new Set(CERTIFICATIONS.map(c => c.issuer));
+  if (IS_PROJECTS) {
+    const total = ITEMS.filter(p => !p.placeholder).length;
+    document.getElementById("stats").innerHTML = `
+      <div class="stat"><div class="value">${total || "-"}</div><div class="label">${t("statTotal")}</div></div>
+    `;
+    document.getElementById("projectsNotice").classList.toggle("hidden", !ITEMS.some(p => p.placeholder));
+    return;
+  }
+  const issuers = new Set(ITEMS.map(c => c.issuer));
   const statsEl = document.getElementById("stats");
   statsEl.innerHTML = `
-    <div class="stat"><div class="value">${CERTIFICATIONS.length}</div><div class="label">${t("statTotal")}</div></div>
+    <div class="stat"><div class="value">${ITEMS.length}</div><div class="label">${t("statTotal")}</div></div>
     <div class="stat"><div class="value">${issuers.size}</div><div class="label">${t("statIssuers")}</div></div>
   `;
 }
 
-function getFilteredCertifications() {
+function getFilteredItems() {
   const query = currentSearch.trim().toLowerCase();
-  const filtered = CERTIFICATIONS.filter(c => {
+  const filtered = ITEMS.filter(c => {
     const matchesIssuer = issuerFilter === "all" || c.issuer === issuerFilter;
     const matchesQuery = !query ||
       localized(c.title).toLowerCase().includes(query) ||
-      c.issuer.toLowerCase().includes(query);
+      subtitle(c).toLowerCase().includes(query);
     return matchesIssuer && matchesQuery;
   });
   return filtered.sort((a, b) => {
+    // Los huecos reservados no tienen fecha: siempre al final
+    if (a.placeholder || b.placeholder) return Number(!!a.placeholder) - Number(!!b.placeholder);
     const diff = new Date(a.date) - new Date(b.date);
     return sortOrder === "desc" ? -diff : diff;
   });
 }
 
 function renderIssuerDropdown() {
+  if (IS_PROJECTS) return;
   const container = document.getElementById("issuerDropdown");
-  const issuers = Array.from(new Set(CERTIFICATIONS.map(c => c.issuer))).sort();
+  const issuers = Array.from(new Set(ITEMS.map(c => c.issuer))).sort();
 
   const allItem = `<div data-issuer="all">${t("issuerAll")}</div>`;
   const items = issuers.map(name => `<div data-issuer="${name}">${name}</div>`).join("");
@@ -164,7 +222,8 @@ function cardImageHtml(cert) {
   if (cert.image) {
     return `<img class="card-image" src="${cert.image}" alt="${localized(cert.title)}">`;
   }
-  return `<div class="card-image">🏅</div>`;
+  const icon = cert.placeholder ? "🚧" : IS_PROJECTS ? "💻" : "🏅";
+  return `<div class="card-image">${icon}</div>`;
 }
 
 function buildCard(cert) {
@@ -174,7 +233,7 @@ function buildCard(cert) {
   card.innerHTML = `
     ${cardImageHtml(cert)}
     <h3>${localized(cert.title)}</h3>
-    <div class="issuer">${cert.issuer}</div>
+    <div class="issuer">${subtitle(cert)}</div>
     <div class="date">${formatDate(cert.date)}</div>
   `;
   card.addEventListener("click", () => openModal(cert));
@@ -185,7 +244,7 @@ function renderCards() {
   const grid = document.getElementById("cardsGrid");
   const emptyState = document.getElementById("emptyState");
   const loadMoreBtn = document.getElementById("loadMoreBtn");
-  const fullList = getFilteredCertifications();
+  const fullList = getFilteredItems();
   const list = fullList.slice(0, visibleCount);
 
   grid.innerHTML = "";
@@ -206,7 +265,7 @@ function renderCards() {
 function loadMore() {
   const grid = document.getElementById("cardsGrid");
   const loadMoreBtn = document.getElementById("loadMoreBtn");
-  const fullList = getFilteredCertifications();
+  const fullList = getFilteredItems();
   const previousCount = visibleCount;
   visibleCount += LOAD_MORE_STEP;
 
@@ -233,15 +292,17 @@ function observeCards() {
 function openModal(cert) {
   const overlay = document.getElementById("modalOverlay");
   const body = document.getElementById("modalBody");
-  const description = localized(cert.description);
+  const description = cert.placeholder ? t("placeholderDescription") : localized(cert.description);
   body.innerHTML = `
     ${cardImageHtml(cert)}
     <h2>${localized(cert.title)}</h2>
-    <div class="issuer">${cert.issuer}</div>
+    <div class="issuer">${subtitle(cert)}</div>
     ${description ? `<p>${description}</p>` : ""}
-    <div class="meta-row"><span>${t("issuedOn")}</span><span>${formatDate(cert.date)}</span></div>
+    ${cert.date ? `<div class="meta-row"><span>${t(IS_PROJECTS ? "projectDate" : "issuedOn")}</span><span>${formatDate(cert.date)}</span></div>` : ""}
     ${cert.credentialId ? `<div class="meta-row"><span>${t("credentialId")}</span><span>${cert.credentialId}</span></div>` : ""}
     ${cert.credentialUrl ? `<a class="verify-link" href="${cert.credentialUrl}" target="_blank" rel="noopener noreferrer">${t("verifyLink")}</a>` : ""}
+    ${cert.demoUrl ? `<a class="verify-link" href="${cert.demoUrl}" target="_blank" rel="noopener noreferrer">${t("demoLink")}</a>` : ""}
+    ${cert.repoUrl ? `<a class="verify-link" href="${cert.repoUrl}" target="_blank" rel="noopener noreferrer">${t("repoLink")}</a>` : ""}
   `;
   overlay.classList.remove("hidden");
 }
@@ -258,8 +319,8 @@ function renderSearchSuggestions() {
     container.innerHTML = "";
     return;
   }
-  const matches = CERTIFICATIONS.filter(c =>
-    localized(c.title).toLowerCase().includes(query) || c.issuer.toLowerCase().includes(query)
+  const matches = ITEMS.filter(c =>
+    localized(c.title).toLowerCase().includes(query) || subtitle(c).toLowerCase().includes(query)
   ).slice(0, 6);
 
   if (matches.length === 0) {
@@ -268,12 +329,12 @@ function renderSearchSuggestions() {
     return;
   }
 
-  container.innerHTML = matches.map(c => `<div data-id="${c.id}">${localized(c.title)} — <em>${c.issuer}</em></div>`).join("");
+  container.innerHTML = matches.map(c => `<div data-id="${c.id}">${localized(c.title)} — <em>${subtitle(c)}</em></div>`).join("");
   container.classList.remove("hidden");
 
   container.querySelectorAll("div").forEach(el => {
     el.addEventListener("click", () => {
-      const cert = CERTIFICATIONS.find(c => c.id === el.dataset.id);
+      const cert = ITEMS.find(c => c.id === el.dataset.id);
       if (cert) {
         const searchInput = document.getElementById("searchInput");
         searchInput.value = localized(cert.title);
@@ -343,8 +404,10 @@ function initEvents() {
   document.getElementById("logoHome").addEventListener("click", () => {
     document.getElementById("searchInput").value = "";
     currentSearch = "";
-    issuerFilter = "all";
-    document.getElementById("issuerLabel").textContent = t("issuerAll");
+    if (!IS_PROJECTS) {
+      issuerFilter = "all";
+      document.getElementById("issuerLabel").textContent = t("issuerAll");
+    }
     visibleCount = INITIAL_VISIBLE;
     updateSearchClearVisibility();
     document.getElementById("searchSuggestions").classList.add("hidden");
@@ -355,7 +418,7 @@ function initEvents() {
   document.getElementById("langToggle").addEventListener("click", toggleLang);
   document.getElementById("sortToggle").addEventListener("click", toggleSortOrder);
   document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
-  document.getElementById("issuerToggle").addEventListener("click", toggleIssuerDropdown);
+  if (!IS_PROJECTS) document.getElementById("issuerToggle").addEventListener("click", toggleIssuerDropdown);
   document.getElementById("searchClear").addEventListener("click", clearSearch);
   document.getElementById("modalClose").addEventListener("click", closeModal);
   document.getElementById("modalOverlay").addEventListener("click", e => {
@@ -382,7 +445,7 @@ function initEvents() {
     if (!e.target.closest(".search-wrap")) {
       document.getElementById("searchSuggestions").classList.add("hidden");
     }
-    if (!e.target.closest(".issuer-filter-wrap")) {
+    if (!IS_PROJECTS && !e.target.closest(".issuer-filter-wrap")) {
       document.getElementById("issuerDropdown").classList.add("hidden");
     }
   });
