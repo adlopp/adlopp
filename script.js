@@ -7,7 +7,8 @@ const I18N = {
     sortNewest: "Más recientes",
     sortOldest: "Más antiguas",
     loadMore: "Cargar más",
-    issuerAll: "Todos los emisores",
+    groupLabel: "Todos los emisores",
+    groupAll: "Todos los emisores",
     emptyState: "No se encontraron certificaciones.",
     footerText: "Hecho con vanilla HTML, CSS y JS.",
     statTotal: "Certificaciones",
@@ -32,9 +33,12 @@ const I18N = {
     projects: {
       pageTitle: "Proyectos personales | Adrián López",
       siteTitle: "Proyectos personales",
-      heroSubtitle: "Proyectos que he hecho por mi cuenta, con enlace al código y a la web.",
+      heroSubtitle: "Proyectos que he hecho por mi cuenta, con enlace al código.",
       searchPlaceholder: "Buscar proyectos...",
       sortOldest: "Más antiguos",
+      groupLabel: "Tipo de proyecto",
+      groupAll: "Todos los tipos",
+      projectTypes: { web: "Web", game: "Juego", tool: "Herramienta" },
       emptyState: "No se encontraron proyectos.",
       statTotal: "Proyectos",
       statOne: "Proyecto",
@@ -43,7 +47,11 @@ const I18N = {
       placeholderDescription: "Este proyecto aún no ha sido trasladado a esta web.",
       projectDate: "Fecha",
       repoLink: "Ver código",
-      demoLink: "Ver web"
+      demoLink: "Ver web",
+      downloadLink: "Descargar",
+      prevShot: "Captura anterior",
+      nextShot: "Captura siguiente",
+      shotAlt: "Captura"
     }
   },
   en: {
@@ -54,7 +62,8 @@ const I18N = {
     sortNewest: "Newest first",
     sortOldest: "Oldest first",
     loadMore: "Load more",
-    issuerAll: "All issuers",
+    groupLabel: "All issuers",
+    groupAll: "All issuers",
     emptyState: "No certifications found.",
     footerText: "Made with vanilla HTML, CSS and JS.",
     statTotal: "Certifications",
@@ -78,8 +87,11 @@ const I18N = {
     projects: {
       pageTitle: "Personal projects | Adrián López",
       siteTitle: "Personal projects",
-      heroSubtitle: "Projects I have built on my own, with links to the code and the site.",
+      heroSubtitle: "Projects I have built on my own, with links to the code.",
       searchPlaceholder: "Search projects...",
+      groupLabel: "Project type",
+      groupAll: "All types",
+      projectTypes: { web: "Website", game: "Game", tool: "Tool" },
       emptyState: "No projects found.",
       statTotal: "Projects",
       statOne: "Project",
@@ -88,7 +100,11 @@ const I18N = {
       placeholderDescription: "This project has not been moved to this site yet.",
       projectDate: "Date",
       repoLink: "View code",
-      demoLink: "View site"
+      demoLink: "View site",
+      downloadLink: "Download",
+      prevShot: "Previous screenshot",
+      nextShot: "Next screenshot",
+      shotAlt: "Screenshot"
     }
   }
 };
@@ -109,8 +125,10 @@ let currentLang = localStorage.getItem("lang") || "es";
 let currentSearch = "";
 let sortOrder = "desc";
 let visibleCount = INITIAL_VISIBLE;
-let issuerFilter = "all";
+let groupFilter = "all";
 let lastFocused = null;
+let gallery = [];
+let galleryIndex = 0;
 
 function t(key) {
   const texts = I18N[currentLang];
@@ -144,9 +162,7 @@ function applyI18n() {
   document.getElementById("langToggle").textContent = currentLang === "es" ? "EN" : "ES";
   if (IS_HOME) return;
   updateSortButton();
-  if (!IS_PROJECTS && issuerFilter === "all") {
-    document.getElementById("issuerLabel").textContent = t("issuerAll");
-  }
+  updateGroupLabel();
 }
 
 function updateSortButton() {
@@ -183,7 +199,7 @@ function toggleLang() {
   applyI18n();
   if (IS_HOME) return;
   renderStats();
-  renderIssuerDropdown();
+  renderGroupDropdown();
   renderCards();
 }
 
@@ -207,11 +223,11 @@ function renderStats() {
 function getFilteredItems() {
   const query = currentSearch.trim().toLowerCase();
   const filtered = ITEMS.filter(c => {
-    const matchesIssuer = issuerFilter === "all" || c.issuer === issuerFilter;
+    const matchesGroup = groupFilter === "all" || groupOf(c) === groupFilter;
     const matchesQuery = !query ||
       localized(c.title).toLowerCase().includes(query) ||
       subtitle(c).toLowerCase().includes(query);
-    return matchesIssuer && matchesQuery;
+    return matchesGroup && matchesQuery;
   });
   return filtered.sort((a, b) => {
     // Los huecos reservados no tienen fecha: siempre al final
@@ -221,19 +237,33 @@ function getFilteredItems() {
   });
 }
 
-function renderIssuerDropdown() {
-  if (IS_PROJECTS) return;
-  const container = document.getElementById("issuerDropdown");
-  const issuers = Array.from(new Set(ITEMS.map(c => c.issuer))).sort();
+// Filtro desplegable: por emisor (certificaciones) o por tipo (proyectos)
+function groupOf(item) {
+  return IS_PROJECTS ? item.type : item.issuer;
+}
 
-  const allItem = `<div data-issuer="all">${t("issuerAll")}</div>`;
-  const items = issuers.map(name => `<div data-issuer="${name}">${name}</div>`).join("");
-  container.innerHTML = allItem + items;
+function groupName(group) {
+  return IS_PROJECTS ? t("projectTypes")[group] : group;
+}
+
+function updateGroupLabel() {
+  document.getElementById("groupLabel").textContent =
+    groupFilter === "all" ? t("groupLabel") : groupName(groupFilter);
+}
+
+function renderGroupDropdown() {
+  const container = document.getElementById("groupDropdown");
+  const groups = IS_PROJECTS
+    ? Object.keys(t("projectTypes"))
+    : Array.from(new Set(ITEMS.map(groupOf))).sort();
+
+  container.innerHTML = `<div data-group="all">${t("groupAll")}</div>` +
+    groups.map(group => `<div data-group="${group}">${groupName(group)}</div>`).join("");
 
   container.querySelectorAll("div").forEach(el => {
     el.addEventListener("click", () => {
-      issuerFilter = el.dataset.issuer;
-      document.getElementById("issuerLabel").textContent = issuerFilter === "all" ? t("issuerAll") : issuerFilter;
+      groupFilter = el.dataset.group;
+      updateGroupLabel();
       container.classList.add("hidden");
       visibleCount = INITIAL_VISIBLE;
       renderCards();
@@ -241,8 +271,8 @@ function renderIssuerDropdown() {
   });
 }
 
-function toggleIssuerDropdown() {
-  document.getElementById("issuerDropdown").classList.toggle("hidden");
+function toggleGroupDropdown() {
+  document.getElementById("groupDropdown").classList.toggle("hidden");
 }
 
 function cardImageHtml(item) {
@@ -308,19 +338,47 @@ function loadMore() {
   loadMoreBtn.classList.toggle("hidden", visibleCount >= fullList.length);
 }
 
+function galleryHtml() {
+  return `
+    <div class="gallery">
+      <img id="galleryImage" src="" alt="">
+      <button type="button" class="gallery-btn gallery-prev" data-step="-1" aria-label="${t("prevShot")}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="gallery-btn gallery-next" data-step="1" aria-label="${t("nextShot")}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <span id="galleryCount" class="gallery-count" aria-live="polite"></span>
+    </div>
+  `;
+}
+
+function showShot(step) {
+  const total = gallery.length;
+  galleryIndex = (galleryIndex + step + total) % total;
+  const image = document.getElementById("galleryImage");
+  image.src = gallery[galleryIndex];
+  image.alt = `${t("shotAlt")} ${galleryIndex + 1}`;
+  document.getElementById("galleryCount").textContent = `${galleryIndex + 1} / ${total}`;
+}
+
 function openModal(cert) {
+  gallery = cert.images || [];
+  galleryIndex = 0;
+  const hasGallery = gallery.length > 1;
   const overlay = document.getElementById("modalOverlay");
   const body = document.getElementById("modalBody");
   const description = cert.placeholder ? t("placeholderDescription") : localized(cert.description);
   const links = [
     [cert.credentialUrl, "verifyLink"],
     [cert.demoUrl, "demoLink"],
+    [cert.downloadUrl, "downloadLink"],
     [cert.repoUrl, "repoLink"]
   ].filter(([url]) => url).map(([url, label], i) =>
     `<a class="btn ${i === 0 ? "btn-primary" : ""}" href="${url}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`
   ).join("");
   body.innerHTML = `
-    ${cert.placeholder ? "" : cardImageHtml(cert)}
+    ${cert.placeholder ? "" : hasGallery ? galleryHtml() : cardImageHtml(cert)}
     <h2>${localized(cert.title)}</h2>
     <div class="issuer">${subtitle(cert)}</div>
     ${description ? `<p>${description}</p>` : ""}
@@ -328,6 +386,12 @@ function openModal(cert) {
     ${cert.credentialId ? `<div class="meta-row"><span>${t("credentialId")}</span><span>${cert.credentialId}</span></div>` : ""}
     <div class="modal-links">${links}</div>
   `;
+  if (hasGallery) {
+    showShot(0);
+    body.querySelectorAll(".gallery-btn").forEach(btn => {
+      btn.addEventListener("click", () => showShot(Number(btn.dataset.step)));
+    });
+  }
   lastFocused = document.activeElement;
   overlay.classList.remove("hidden");
   document.getElementById("modalClose").focus();
@@ -446,7 +510,7 @@ function fixLocalLinks() {
 function initEvents() {
   document.getElementById("sortToggle").addEventListener("click", toggleSortOrder);
   document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
-  if (!IS_PROJECTS) document.getElementById("issuerToggle").addEventListener("click", toggleIssuerDropdown);
+  document.getElementById("groupToggle").addEventListener("click", toggleGroupDropdown);
   document.getElementById("searchClear").addEventListener("click", clearSearch);
   document.getElementById("modalClose").addEventListener("click", closeModal);
   document.getElementById("modalOverlay").addEventListener("click", e => {
@@ -454,6 +518,11 @@ function initEvents() {
   });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeModal();
+    const modalOpen = !document.getElementById("modalOverlay").classList.contains("hidden");
+    if (modalOpen && gallery.length > 1) {
+      if (e.key === "ArrowLeft") showShot(-1);
+      if (e.key === "ArrowRight") showShot(1);
+    }
   });
 
   const searchInput = document.getElementById("searchInput");
@@ -473,8 +542,8 @@ function initEvents() {
     if (!e.target.closest(".search-wrap")) {
       document.getElementById("searchSuggestions").classList.add("hidden");
     }
-    if (!IS_PROJECTS && !e.target.closest(".issuer-filter-wrap")) {
-      document.getElementById("issuerDropdown").classList.add("hidden");
+    if (!e.target.closest(".group-filter-wrap")) {
+      document.getElementById("groupDropdown").classList.add("hidden");
     }
   });
 }
@@ -486,7 +555,7 @@ function init() {
   applyI18n();
   if (IS_HOME) return;
   renderStats();
-  renderIssuerDropdown();
+  renderGroupDropdown();
   renderCards();
   initEvents();
   document.addEventListener("pointerdown", unlockEasterEggAudio, { once: true });

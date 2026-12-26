@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">Proyectos personales | Adrián López</title>
-<meta name="description" content="Proyectos personales de Adrián López. Proyectos que he hecho por mi cuenta, con enlace al código y a la web.">
+<meta name="description" content="Proyectos personales de Adrián López. Proyectos que he hecho por mi cuenta, con enlace al código.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
@@ -31,7 +31,7 @@
   <section class="intro">
     <div>
       <h1 data-i18n="siteTitle">Proyectos personales</h1>
-      <p data-i18n="heroSubtitle">Proyectos que he hecho por mi cuenta, con enlace al código y a la web.</p>
+      <p data-i18n="heroSubtitle">Proyectos que he hecho por mi cuenta, con enlace al código.</p>
       <p id="projectsNotice" data-i18n="projectsNotice">Aún no he trasladado todos mis proyectos a esta web.</p>
     </div>
     <div class="stats" id="stats"></div>
@@ -46,6 +46,12 @@
     <button id="sortToggle" class="btn">
       <span id="sortIcon">↓</span> <span id="sortLabel" data-i18n="sortNewest">Más recientes</span>
     </button>
+    <div class="group-filter-wrap">
+      <button id="groupToggle" type="button" class="btn">
+        <span id="groupLabel">Tipo de proyecto</span> <span>▾</span>
+      </button>
+      <div id="groupDropdown" class="search-suggestions hidden"></div>
+    </div>
   </section>
 
   <section class="cards-grid" id="cardsGrid"></section>
