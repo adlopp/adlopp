@@ -19,6 +19,7 @@
 //   images: ["assets/a.webp", "assets/b.webp"]  varias capturas, con flechas al abrirlo
 //   phoneShots: true                            las capturas son verticales, de móvil
 //   downloadUrl: "https://..."                  botón "Descargar"
+//   featured: true                              sale el primero, aunque no sea el más reciente
 //   note: { es: "...", en: "..." }              aviso destacado al abrirlo
 //
 // Para reservar un hueco ("Próximamente"): { id: "...", placeholder: true, title: {...} }
@@ -39,18 +40,21 @@ const PROJECTS = [
     }
   },
   {
-    id: "pokemon-ultra-yea",
-    title: { es: "Pokémon Ultra Yea", en: "Pokémon Ultra Yea" },
-    type: "game",
-    tech: "Pokémon Essentials, C#, .NET 8",
+    id: "launcher",
+    title: { es: "Launcher con actualizaciones automáticas", en: "Auto-Updating Launcher" },
+    type: "tool",
+    tech: "C#, .NET 8, WinForms",
     date: "2026-08-29",
-    repoUrl: "https://github.com/adlopp/Pok-mon",
-    downloadUrl: "https://github.com/adlopp/Pok-mon/releases/latest",
-    image: "assets/pokemon-ultra-yea-1.webp",
-    images: ["assets/pokemon-ultra-yea-1.webp", "assets/pokemon-ultra-yea-2.webp"],
+    repoUrl: "https://github.com/adlopp/Pok-mon/tree/main/Launcher",
+    image: "assets/launcher.webp",
+    images: ["assets/launcher-1.webp", "assets/launcher-2.webp"],
     description: {
-      es: "Fangame de Pokémon para Windows, gratuito y todavía en desarrollo, hecho con Pokémon Essentials. Tiene misiones y un Pokémon que te sigue por el mapa. El launcher es propio, está escrito en C# e instala las versiones nuevas sin tocar la partida guardada.",
-      en: "A free Pokémon fan game for Windows, still in development, made with Pokémon Essentials. It has quests and a Pokémon that follows you around the map. It uses my own launcher, written in C#, which installs new versions without touching your save file."
+      es: "Programa de escritorio para Windows que mantiene un juego al día. Al abrirlo busca si hay una versión nueva en GitHub, enseña los cambios y la instala. Cuando es posible descarga solo los archivos que han cambiado, y comprueba con SHA-256 que han llegado bien. También se actualiza a sí mismo y no toca las partidas guardadas.",
+      en: "A Windows desktop program that keeps a game up to date. When opened, it checks GitHub for a new version, shows what changed and installs it. Where possible it downloads only the files that have changed, and it uses SHA-256 to check that they arrived intact. It also updates itself and leaves saved games untouched."
+    },
+    note: {
+      es: "Lo hice para distribuir un juego de fans sin ánimo de lucro, pero se puede configurar para otros programas que publiquen sus versiones en GitHub.",
+      en: "I built it to distribute a non-profit fan game, but it can be configured for other programs that publish their releases on GitHub."
     }
   },
   {
@@ -108,6 +112,7 @@ const PROJECTS = [
   },
   {
     id: "electrod",
+    featured: true,
     title: { es: "ElectroD", en: "ElectroD" },
     type: "web",
     tech: "HTML, CSS, JavaScript",

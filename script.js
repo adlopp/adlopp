@@ -271,6 +271,8 @@ function getFilteredItems() {
   return filtered.sort((a, b) => {
     // Los huecos reservados no tienen fecha: siempre al final
     if (a.placeholder || b.placeholder) return Number(!!a.placeholder) - Number(!!b.placeholder);
+    // Los destacados van primero, salvo que se pida ver antes los más antiguos
+    if (sortOrder === "desc" && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
     const diff = new Date(a.date) - new Date(b.date);
     return sortOrder === "desc" ? -diff : diff;
   });
