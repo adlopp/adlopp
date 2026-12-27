@@ -51,6 +51,15 @@ main { flex: 1; }
 
 button, input, select { font: inherit; }
 
+/* Al arrastrar el ratón no se seleccionan (en azul) ni las imágenes ni las tarjetas */
+img, .card, .gallery {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img { -webkit-user-drag: none; }
+.card-open { -webkit-tap-highlight-color: transparent; }
+
 .hidden { display: none !important; }
 
 :focus-visible {
