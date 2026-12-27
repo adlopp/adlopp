@@ -45,16 +45,16 @@ const PROJECTS = [
     type: "tool",
     tech: "C#, .NET 8, WinForms",
     date: "2026-08-29",
-    repoUrl: "https://github.com/adlopp/Pok-mon/tree/main/Launcher",
+    repoUrl: "https://github.com/adlopp/release-launcher",
     image: "assets/launcher.webp",
     images: ["assets/launcher-1.webp", "assets/launcher-2.webp"],
     description: {
-      es: "Programa de escritorio para Windows que mantiene un juego al día. Al abrirlo busca si hay una versión nueva en GitHub, enseña los cambios y la instala. Cuando es posible descarga solo los archivos que han cambiado, y comprueba con SHA-256 que han llegado bien. También se actualiza a sí mismo y no toca las partidas guardadas.",
-      en: "A Windows desktop program that keeps a game up to date. When opened, it checks GitHub for a new version, shows what changed and installs it. Where possible it downloads only the files that have changed, and it uses SHA-256 to check that they arrived intact. It also updates itself and leaves saved games untouched."
+      es: "Programa de escritorio para Windows que mantiene otro programa al día. Al abrirlo busca si hay una versión nueva en GitHub, enseña los cambios y la instala. Cuando es posible descarga solo los archivos que han cambiado, y comprueba con SHA-256 que han llegado bien. También se actualiza a sí mismo y no toca los datos del usuario.",
+      en: "A Windows desktop program that keeps another program up to date. When opened, it checks GitHub for a new version, shows what changed and installs it. Where possible it downloads only the files that have changed, and it uses SHA-256 to check that they arrived intact. It also updates itself and leaves user data untouched."
     },
     note: {
-      es: "Lo hice para distribuir un juego de fans sin ánimo de lucro, pero se puede configurar para otros programas que publiquen sus versiones en GitHub.",
-      en: "I built it to distribute a non-profit fan game, but it can be configured for other programs that publish their releases on GitHub."
+      es: "Nació para distribuir un juego de fans sin ánimo de lucro y después lo adapté para cualquier programa que publique sus versiones en GitHub. Las capturas son de una demostración.",
+      en: "It started as a way to distribute a non-profit fan game, and I later adapted it to any program that publishes its releases on GitHub. The screenshots are from a demo."
     }
   },
   {
