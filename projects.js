@@ -105,5 +105,24 @@ const PROJECTS = [
       es: "Proyecto académico para la asignatura Programación Multimedia y Dispositivos Móviles del Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM).",
       en: "Academic project for the Multimedia and Mobile Device Programming module of my Higher Technician degree in Cross-Platform Application Development (DAM, Spain)."
     }
+  },
+  {
+    id: "electrod",
+    title: { es: "ElectroD", en: "ElectroD" },
+    type: "web",
+    tech: "HTML, CSS, JavaScript",
+    date: "2026-09-14",
+    repoUrl: "https://github.com/adlopp/web-electrod",
+    demoUrl: "https://adlopp.github.io/web-electrod/",
+    image: "assets/electrod.webp",
+    images: ["assets/electrod-1.webp", "assets/electrod-2.webp"],
+    description: {
+      es: "Propuesta de web para ElectroD, un electricista de Granada. Reúne sus servicios, una galería de trabajos realizados, la zona que cubre, un blog y un formulario de contacto, con la llamada y el WhatsApp siempre a mano. Se adapta al móvil y tiene modo claro y oscuro.",
+      en: "A website proposal for ElectroD, an electrician in Granada, Spain. It brings together the services, a gallery of completed jobs, the area covered, a blog and a contact form, with phone and WhatsApp always within reach. It adapts to phones and has light and dark modes. The site itself is in Spanish."
+    },
+    note: {
+      es: "Esta web todavía no está en servicio: es una propuesta. La que está publicada ahora mismo en electrod.es es otra, hecha por el propio negocio, y yo no he participado en ella.",
+      en: "This site is not in service yet: it is a proposal. The one currently live at electrod.es is a different website, made by the business itself, and I had no part in it."
+    }
   }
 ];
