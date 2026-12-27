@@ -147,5 +147,23 @@ const PROJECTS = [
       es: "Es un proyecto personal, hecho para un grupo reducido y no para el público general. Lo que enseño aquí es una demostración; si quieres probarla, escríbeme y te doy acceso.",
       en: "This is a personal project, made for a small group rather than the general public. What I show here is a demonstration; if you would like to try it, write to me and I will give you access."
     }
+  },
+  {
+    id: "netpayoutmath",
+    title: { es: "NetPayoutMath", en: "NetPayoutMath" },
+    type: "web",
+    tech: "Astro, TypeScript, Tailwind CSS",
+    date: "2026-12-18",
+    demoUrl: "https://netpayoutmath.com/",
+    image: "assets/netpayoutmath.webp",
+    images: ["assets/netpayoutmath-1.webp", "assets/netpayoutmath-2.webp", "assets/netpayoutmath-3.webp"],
+    description: {
+      es: "Calculadoras gratuitas para revendedores de Estados Unidos. Muestran cuánto se gana de verdad al vender un artículo en 12 plataformas, como eBay, Etsy, Amazon o TikTok Shop, después de comisiones y envío. También comparan plataformas y calculan a qué precio vender para llegar a un beneficio. No pide registro, tiene tests automáticos y está alojada en Cloudflare. La web está en inglés.",
+      en: "Free calculators for resellers in the United States. They show how much you really make when selling an item on 12 marketplaces, such as eBay, Etsy, Amazon or TikTok Shop, after fees and shipping. They also compare marketplaces and work out the price needed to reach a target profit. No sign-up required, covered by automated tests and hosted on Cloudflare."
+    },
+    note: {
+      es: "Es una marca propia y un proyecto en marcha. Además de ofrecer una herramienta útil, me sirve para trabajar el SEO de una web nueva en el mercado estadounidense y ver cómo evoluciona. El código es privado.",
+      en: "This is my own brand and an ongoing project. Besides offering a useful tool, it lets me work on the SEO of a new website in the US market and see how it evolves. The source code is private."
+    }
   }
 ];
