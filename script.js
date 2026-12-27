@@ -27,7 +27,6 @@ const I18N = {
     navProjects: "Proyectos personales",
     footerContact: "Información de contacto",
     contactEmail: "Correo",
-    contactPhone: "Teléfono",
     home: {
       pageTitle: "Adrián López",
       heroSubtitle: "Aquí reúno mis certificaciones y mis proyectos personales."
@@ -87,7 +86,6 @@ const I18N = {
     navProjects: "Personal projects",
     footerContact: "Contact information",
     contactEmail: "Email",
-    contactPhone: "Phone",
     home: {
       pageTitle: "Adrián López",
       heroSubtitle: "My certifications and personal projects, in one place."
