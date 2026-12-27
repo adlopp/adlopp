@@ -129,5 +129,23 @@ const PROJECTS = [
       es: "Esta web todavía no está en servicio: es una propuesta. La que está publicada ahora mismo en electrod.es es otra, hecha por el propio negocio, y yo no he participado en ella.",
       en: "This site is not in service yet: it is a proposal. The one currently live at electrod.es is a different website, made by the business itself, and I had no part in it."
     }
+  },
+  {
+    id: "evability",
+    title: { es: "Evability", en: "Evability" },
+    type: "tool",
+    tech: "Kotlin, Jetpack Compose, Firebase",
+    date: "2026-12-01",
+    repoUrl: "https://github.com/adlopp/Evability",
+    image: "assets/evability.webp",
+    images: ["assets/evability-1.webp", "assets/evability-2.webp", "assets/evability-3.webp"],
+    description: {
+      es: "App de estudio para tablets Android con lápiz. Permite importar documentos PDF o Word, escribir y dibujar sobre ellos, organizarlos en carpetas y exportarlos con las anotaciones. Incluye plantillas para planificarse, control del tiempo de estudio, un asistente con IA y un chat entre amigos con minijuegos. También tiene una versión web para iPad.",
+      en: "A study app for Android tablets with a stylus. You can import PDF or Word documents, write and draw on them, organize them in folders and export them with your notes. It includes planning templates, study time tracking, an AI assistant and a chat between friends with mini-games. There is also a web version for iPad. The app itself is in Spanish."
+    },
+    note: {
+      es: "Es un proyecto personal, hecho para un grupo reducido y no para el público general. Lo que enseño aquí es una demostración; si quieres probarla, escríbeme y te doy acceso.",
+      en: "This is a personal project, made for a small group rather than the general public. What I show here is a demonstration; if you would like to try it, write to me and I will give you access."
+    }
   }
 ];
