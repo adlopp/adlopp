@@ -135,7 +135,7 @@ const PROJECTS = [
     title: { es: "Evability", en: "Evability" },
     type: "tool",
     tech: "Kotlin, Jetpack Compose, Firebase",
-    date: "2026-12-01",
+    date: "2026-10-21",
     repoUrl: "https://github.com/adlopp/Evability",
     image: "assets/evability.webp",
     images: ["assets/evability-1.webp", "assets/evability-2.webp", "assets/evability-3.webp"],
