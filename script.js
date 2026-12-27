@@ -4,8 +4,8 @@ const I18N = {
     siteTitle: "Certificaciones",
     heroSubtitle: "Cursos y certificaciones que he completado, con su credencial.",
     searchPlaceholder: "Buscar certificaciones...",
-    sortNewest: "Más recientes",
-    sortOldest: "Más antiguas",
+    sortNewest: "Por fecha: más recientes",
+    sortOldest: "Por fecha: más antiguas",
     loadMore: "Cargar más",
     filterLabel: "Filtrar por emisor",
     groupAll: "Todos los emisores",
@@ -41,7 +41,7 @@ const I18N = {
       siteTitle: "Proyectos personales",
       heroSubtitle: "Selección de proyectos web, juegos y herramientas, casi todos con su código.",
       searchPlaceholder: "Buscar proyectos...",
-      sortOldest: "Más antiguos",
+      sortOldest: "Por fecha: más antiguos",
       filterLabel: "Filtrar por tipo",
       groupAll: "Todos los tipos",
       projectTypes: { web: "Web", game: "Juegos", tool: "Herramientas" },
@@ -55,7 +55,8 @@ const I18N = {
       downloadLink: "Descargar",
       prevShot: "Captura anterior",
       nextShot: "Captura siguiente",
-      shotAlt: "Captura"
+      shotAlt: "Captura",
+      pinned: "Proyecto fijado"
     }
   },
   en: {
@@ -63,8 +64,8 @@ const I18N = {
     siteTitle: "Certifications",
     heroSubtitle: "Courses and certifications I have completed, with their credentials.",
     searchPlaceholder: "Search certifications...",
-    sortNewest: "Newest first",
-    sortOldest: "Oldest first",
+    sortNewest: "By date: newest first",
+    sortOldest: "By date: oldest first",
     loadMore: "Load more",
     filterLabel: "Filter by issuer",
     groupAll: "All issuers",
@@ -112,7 +113,8 @@ const I18N = {
       downloadLink: "Download",
       prevShot: "Previous screenshot",
       nextShot: "Next screenshot",
-      shotAlt: "Screenshot"
+      shotAlt: "Screenshot",
+      pinned: "Pinned project"
     }
   }
 };
@@ -269,8 +271,8 @@ function getFilteredItems() {
   return filtered.sort((a, b) => {
     // Los huecos reservados no tienen fecha: siempre al final
     if (a.placeholder || b.placeholder) return Number(!!a.placeholder) - Number(!!b.placeholder);
-    // Los destacados van primero, salvo que se pida ver antes los más antiguos
-    if (sortOrder === "desc" && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+    // Los fijados van siempre primero, sea cual sea el orden
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     const diff = new Date(a.date) - new Date(b.date);
     return sortOrder === "desc" ? -diff : diff;
   });
@@ -314,8 +316,12 @@ function buildCard(item) {
   const credential = item.credentialUrl
     ? `<div class="card-foot"><a class="card-link" href="${item.credentialUrl}" target="_blank" rel="noopener noreferrer" aria-label="${t("verifyLink")}: ${title}">${t("verifyLink")}</a><span>${localized(item.duration)}</span></div>`
     : "";
+  const pin = item.pinned
+    ? `<span class="card-pin" role="img" aria-label="${t("pinned")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M9 3v7l-3 4h12l-3-4V3M12 14v7"/></svg></span>`
+    : "";
   card.innerHTML = `
     ${cardImageHtml(item)}
+    ${pin}
     <h3><button type="button" class="card-open" aria-haspopup="dialog">${title}</button></h3>
     ${summary}
     <div class="card-meta"><span>${subtitle(item)}</span><span class="date">${formatDate(item.date)}</span></div>

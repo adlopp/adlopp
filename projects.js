@@ -19,7 +19,7 @@
 //   images: ["assets/a.webp", "assets/b.webp"]  varias capturas, con flechas al abrirlo
 //   phoneShots: true                            las capturas son verticales, de móvil
 //   downloadUrl: "https://..."                  botón "Descargar"
-//   featured: true                              sale el primero, aunque no sea el más reciente
+//   pinned: true                                fijado: sale siempre el primero, con un pin
 //   note: { es: "...", en: "..." }              aviso destacado al abrirlo
 //
 // Para reservar un hueco ("Próximamente"): { id: "...", placeholder: true, title: {...} }
@@ -112,7 +112,6 @@ const PROJECTS = [
   },
   {
     id: "electrod",
-    featured: true,
     title: { es: "ElectroD", en: "ElectroD" },
     type: "web",
     tech: "HTML, CSS, JavaScript",
@@ -150,10 +149,11 @@ const PROJECTS = [
   },
   {
     id: "netpayoutmath",
+    pinned: true,
     title: { es: "NetPayoutMath", en: "NetPayoutMath" },
     type: "web",
     tech: "Astro, TypeScript, Tailwind CSS",
-    date: "2026-12-18",
+    date: "2026-11-19",
     demoUrl: "https://netpayoutmath.com/",
     image: "assets/netpayoutmath.webp",
     images: ["assets/netpayoutmath-1.webp", "assets/netpayoutmath-2.webp", "assets/netpayoutmath-3.webp"],
