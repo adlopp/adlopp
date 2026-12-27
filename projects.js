@@ -87,5 +87,23 @@ const PROJECTS = [
       es: "Juego del impostor para 3 a 12 personas con un solo móvil, que se va pasando por turnos. Todos ven la palabra secreta menos el impostor, que solo recibe una pista; después toca debatir y votar. Tiene seis categorías y una mezcla de todas. Está pensado para el móvil, donde se puede instalar como una app.",
       en: "A find-the-impostor party game for 3 to 12 people sharing a single phone, passed around in turns. Everyone sees the secret word except the impostor, who only gets a hint; then it is time to debate and vote. It has six categories plus a mix of them all. It is designed for phones, where it can be installed as an app. The game itself is in Spanish."
     }
+  },
+  {
+    id: "don-rogelio",
+    title: { es: "Las increíbles aventuras de Don Rogelio en Albolote", en: "The Incredible Adventures of Don Rogelio in Albolote" },
+    type: "game",
+    tech: "Java, libGDX, Gradle",
+    date: "2023-06-01",
+    repoUrl: "https://github.com/adlopp/2D-arcade-game",
+    image: "assets/don-rogelio.webp",
+    images: ["assets/don-rogelio-1.webp", "assets/don-rogelio-2.webp", "assets/don-rogelio-3.webp"],
+    description: {
+      es: "Juego de plataformas en 2D con dos niveles, una selva y un castillo, en los que hay que esquivar enemigos con tres vidas. Al reunir las tres monedas del primer nivel, el personaje se vuelve invencible frente a ellos. Parte de SuperKoalio, el ejemplo de libGDX, y sirvió para practicar colisiones, animaciones, sonido y mapas por casillas.",
+      en: "A 2D platform game with two levels, a jungle and a castle, where you dodge enemies with three lives. Collecting the three coins in the first level makes the character invincible against them. It builds on SuperKoalio, the libGDX sample game, and was a way to practice collisions, animation, sound and tile maps."
+    },
+    note: {
+      es: "Proyecto académico para la asignatura Programación Multimedia y Dispositivos Móviles del Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM).",
+      en: "Academic project for the Multimedia and Mobile Device Programming module of my Higher Technician degree in Cross-Platform Application Development (DAM, Spain)."
+    }
   }
 ];
