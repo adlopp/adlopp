@@ -1,8 +1,7 @@
 // Edita este array para añadir, quitar o modificar proyectos personales.
 // title y description son bilingües: { es: "...", en: "..." }
 //
-// Las entradas con placeholder: true son huecos reservados: no cuentan en el
-// total. Para publicar un proyecto, sustituye uno de los huecos por algo así:
+// Para publicar un proyecto, añade una entrada así:
 //
 //   {
 //     id: "mi-proyecto",
@@ -22,7 +21,8 @@
 //   downloadUrl: "https://..."                  botón "Descargar"
 //   note: { es: "...", en: "..." }              aviso destacado al abrirlo
 //
-// El aviso de la página desaparece solo cuando no queda ningún hueco.
+// Para reservar un hueco ("Próximamente"): { id: "...", placeholder: true, title: {...} }
+// Mientras haya alguno, la página avisa de que faltan proyectos por añadir.
 const PROJECTS = [
   {
     id: "wildpedia",
@@ -87,15 +87,5 @@ const PROJECTS = [
       es: "Juego del impostor para 3 a 12 personas con un solo móvil, que se va pasando por turnos. Todos ven la palabra secreta menos el impostor, que solo recibe una pista; después toca debatir y votar. Tiene seis categorías y una mezcla de todas. Está pensado para el móvil, donde se puede instalar como una app.",
       en: "A find-the-impostor party game for 3 to 12 people sharing a single phone, passed around in turns. Everyone sees the secret word except the impostor, who only gets a hint; then it is time to debate and vote. It has six categories plus a mix of them all. It is designed for phones, where it can be installed as an app. The game itself is in Spanish."
     }
-  },
-  {
-    id: "placeholder-5",
-    placeholder: true,
-    title: { es: "Proyecto 5", en: "Project 5" }
-  },
-  {
-    id: "placeholder-6",
-    placeholder: true,
-    title: { es: "Proyecto 6", en: "Project 6" }
   }
 ];

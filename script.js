@@ -47,8 +47,6 @@ const I18N = {
       groupAll: "Todos los tipos",
       projectTypes: { web: "Web", game: "Juegos", tool: "Herramientas" },
       emptyState: "No hay proyectos",
-      statTotal: "Proyectos",
-      statOne: "Proyecto",
       projectsNotice: "Aún no he trasladado todos mis proyectos a esta web.",
       comingSoon: "Próximamente",
       placeholderDescription: "Este proyecto aún no ha sido trasladado a esta web.",
@@ -107,8 +105,6 @@ const I18N = {
       groupAll: "All types",
       projectTypes: { web: "Websites", game: "Games", tool: "Tools" },
       emptyState: "No projects",
-      statTotal: "Projects",
-      statOne: "Project",
       projectsNotice: "I have not moved all my projects to this site yet.",
       comingSoon: "Coming soon",
       placeholderDescription: "This project has not been moved to this site yet.",
@@ -128,9 +124,6 @@ const PAGE = document.body.dataset.page || "certifications";
 const IS_HOME = PAGE === "home";
 const IS_PROJECTS = PAGE === "projects";
 const ITEMS = IS_HOME ? [] : IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
-
-// Mientras sea false, el contador de proyectos muestra "-" aunque ya haya proyectos
-const SHOW_PROJECT_COUNT = false;
 
 // Proyectos: tarjetas iniciales y cuántas añade "Cargar más"
 const INITIAL_VISIBLE = 9;
@@ -228,10 +221,6 @@ function toggleLang() {
 
 function renderStats() {
   if (IS_PROJECTS) {
-    const total = SHOW_PROJECT_COUNT ? ITEMS.filter(p => !p.placeholder).length : 0;
-    document.getElementById("stats").innerHTML = `
-      <div class="stat"><div class="value">${total || "-"}</div><div class="label">${t(total === 1 ? "statOne" : "statTotal")}</div></div>
-    `;
     document.getElementById("projectsNotice").classList.toggle("hidden", !ITEMS.some(p => p.placeholder));
     return;
   }
