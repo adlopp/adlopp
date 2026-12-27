@@ -7,9 +7,16 @@ const I18N = {
     sortNewest: "Más recientes",
     sortOldest: "Más antiguas",
     loadMore: "Cargar más",
-    groupLabel: "Todos los emisores",
+    filterLabel: "Filtrar por emisor",
     groupAll: "Todos los emisores",
-    emptyState: "No se encontraron certificaciones.",
+    yearCount: n => n === 1 ? "1 certificación" : `${n} certificaciones`,
+    showYear: (n, year) => `Ver las ${n} de ${year}`,
+    collapseYear: year => `Ver menos de ${year}`,
+    emptyState: "No hay certificaciones",
+    emptyFor: query => ` para «${query}»`,
+    emptyIn: group => ` en ${group}`,
+    clearFilters: "Borrar búsqueda y filtros",
+    seeProjects: "Ver proyectos personales",
     footerText: "Hecho con vanilla HTML, CSS y JS.",
     statTotal: "Certificaciones",
     statIssuers: "Emisores",
@@ -36,10 +43,10 @@ const I18N = {
       heroSubtitle: "Selección de proyectos web, juegos y herramientas, con acceso al código.",
       searchPlaceholder: "Buscar proyectos...",
       sortOldest: "Más antiguos",
-      groupLabel: "Tipo de proyecto",
+      filterLabel: "Filtrar por tipo",
       groupAll: "Todos los tipos",
       projectTypes: { web: "Web", game: "Juegos", tool: "Herramientas" },
-      emptyState: "No se encontraron proyectos.",
+      emptyState: "No hay proyectos",
       statTotal: "Proyectos",
       statOne: "Proyecto",
       projectsNotice: "Aún no he trasladado todos mis proyectos a esta web.",
@@ -62,9 +69,16 @@ const I18N = {
     sortNewest: "Newest first",
     sortOldest: "Oldest first",
     loadMore: "Load more",
-    groupLabel: "All issuers",
+    filterLabel: "Filter by issuer",
     groupAll: "All issuers",
-    emptyState: "No certifications found.",
+    yearCount: n => n === 1 ? "1 certification" : `${n} certifications`,
+    showYear: (n, year) => `Show all ${n} from ${year}`,
+    collapseYear: year => `Show fewer from ${year}`,
+    emptyState: "No certifications",
+    emptyFor: query => ` for “${query}”`,
+    emptyIn: group => ` in ${group}`,
+    clearFilters: "Clear search and filters",
+    seeProjects: "See personal projects",
     footerText: "Made with vanilla HTML, CSS and JS.",
     statTotal: "Certifications",
     statIssuers: "Issuers",
@@ -89,10 +103,10 @@ const I18N = {
       siteTitle: "Personal projects",
       heroSubtitle: "A selection of websites, games and tools, with access to the source code.",
       searchPlaceholder: "Search projects...",
-      groupLabel: "Project type",
+      filterLabel: "Filter by type",
       groupAll: "All types",
       projectTypes: { web: "Websites", game: "Games", tool: "Tools" },
-      emptyState: "No projects found.",
+      emptyState: "No projects",
       statTotal: "Projects",
       statOne: "Project",
       projectsNotice: "I have not moved all my projects to this site yet.",
@@ -118,15 +132,25 @@ const ITEMS = IS_HOME ? [] : IS_PROJECTS ? PROJECTS : CERTIFICATIONS;
 // Mientras sea false, el contador de proyectos muestra "-" aunque ya haya proyectos
 const SHOW_PROJECT_COUNT = false;
 
+// Proyectos: tarjetas iniciales y cuántas añade "Cargar más"
 const INITIAL_VISIBLE = 9;
 const LOAD_MORE_STEP = 3;
+
+// Certificaciones: cuántas se ven de cada año antes de desplegarlo
+const YEAR_PREVIEW = 3;
+
+// Formas largas de buscar algo que en los textos aparece abreviado
+const SEARCH_ALIASES = {
+  "inteligencia artificial": "ia",
+  "artificial intelligence": "ai"
+};
 
 let currentLang = localStorage.getItem("lang") || "es";
 let currentSearch = "";
 let sortOrder = "desc";
 let visibleCount = INITIAL_VISIBLE;
 let groupFilter = "all";
-let lastFocused = null;
+const expandedYears = new Set();
 let gallery = [];
 let galleryIndex = 0;
 
@@ -162,7 +186,6 @@ function applyI18n() {
   document.getElementById("langToggle").textContent = currentLang === "es" ? "EN" : "ES";
   if (IS_HOME) return;
   updateSortButton();
-  updateGroupLabel();
 }
 
 function updateSortButton() {
@@ -199,7 +222,7 @@ function toggleLang() {
   applyI18n();
   if (IS_HOME) return;
   renderStats();
-  renderGroupDropdown();
+  renderGroupFilter();
   renderCards();
 }
 
@@ -220,15 +243,42 @@ function renderStats() {
   `;
 }
 
-function getFilteredItems() {
-  const query = currentSearch.trim().toLowerCase();
-  const filtered = ITEMS.filter(c => {
-    const matchesGroup = groupFilter === "all" || groupOf(c) === groupFilter;
-    const matchesQuery = !query ||
-      localized(c.title).toLowerCase().includes(query) ||
-      subtitle(c).toLowerCase().includes(query);
-    return matchesGroup && matchesQuery;
+// Sin tildes ni mayúsculas: "automatizacion" encuentra "Automatización"
+function normalize(text) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+// Se busca en los dos idiomas, también en la descripción
+function searchText(item) {
+  const fields = [item.title, item.summary, item.description].flatMap(f => f ? [f.es, f.en] : []);
+  if (!IS_PROJECTS) fields.push("curso course");
+  return normalize([...fields, subtitle(item), item.date || ""].join(" "));
+}
+
+// Tienen que aparecer todas las palabras. Las de 3 letras o menos ("IA", "C#")
+// solo cuentan a principio de palabra; si no, saldrían en casi cualquier texto
+function matchesSearch(item, words) {
+  const text = searchText(item);
+  return words.every(word => {
+    if (word.length > 3) return text.includes(word);
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|[^a-z0-9])${escaped}`).test(text);
   });
+}
+
+function searchWords() {
+  let query = normalize(currentSearch);
+  Object.entries(SEARCH_ALIASES).forEach(([long, short]) => {
+    query = query.replaceAll(long, short);
+  });
+  return query.split(/\s+/).filter(Boolean);
+}
+
+function getFilteredItems() {
+  const words = searchWords();
+  const filtered = ITEMS.filter(item =>
+    (groupFilter === "all" || groupOf(item) === groupFilter) && matchesSearch(item, words)
+  );
   return filtered.sort((a, b) => {
     // Los huecos reservados no tienen fecha: siempre al final
     if (a.placeholder || b.placeholder) return Number(!!a.placeholder) - Number(!!b.placeholder);
@@ -246,33 +296,14 @@ function groupName(group) {
   return IS_PROJECTS ? t("projectTypes")[group] : group;
 }
 
-function updateGroupLabel() {
-  document.getElementById("groupLabel").textContent =
-    groupFilter === "all" ? t("groupLabel") : groupName(groupFilter);
-}
-
-function renderGroupDropdown() {
-  const container = document.getElementById("groupDropdown");
+function renderGroupFilter() {
   const groups = IS_PROJECTS
     ? Object.keys(t("projectTypes"))
     : Array.from(new Set(ITEMS.map(groupOf))).sort();
-
-  container.innerHTML = `<div data-group="all">${t("groupAll")}</div>` +
-    groups.map(group => `<div data-group="${group}">${groupName(group)}</div>`).join("");
-
-  container.querySelectorAll("div").forEach(el => {
-    el.addEventListener("click", () => {
-      groupFilter = el.dataset.group;
-      updateGroupLabel();
-      container.classList.add("hidden");
-      visibleCount = INITIAL_VISIBLE;
-      renderCards();
-    });
-  });
-}
-
-function toggleGroupDropdown() {
-  document.getElementById("groupDropdown").classList.toggle("hidden");
+  const select = document.getElementById("groupFilter");
+  select.innerHTML = `<option value="all">${t("groupAll")}</option>` +
+    groups.map(group => `<option value="${group}">${groupName(group)}</option>`).join("");
+  select.value = groupFilter;
 }
 
 function cardImageHtml(item) {
@@ -283,59 +314,109 @@ function cardImageHtml(item) {
   return IS_PROJECTS ? `<div class="cover"></div>` : "";
 }
 
+// El botón del título ocupa toda la tarjeta (ver .card-open en el CSS) y el enlace
+// a la credencial queda por encima, así no hay un control dentro de otro
 function buildCard(item) {
   const card = document.createElement("article");
   card.className = item.placeholder ? "card card-placeholder" : "card";
   card.dataset.id = item.id;
-  card.tabIndex = 0;
-  card.setAttribute("role", "button");
+  const title = localized(item.title);
+  const summary = item.summary ? `<p class="card-summary">${localized(item.summary)}</p>` : "";
+  const credential = item.credentialUrl
+    ? `<div class="card-foot"><a class="card-link" href="${item.credentialUrl}" target="_blank" rel="noopener noreferrer" aria-label="${t("verifyLink")}: ${title}">${t("verifyLink")}</a><span>${localized(item.duration)}</span></div>`
+    : "";
   card.innerHTML = `
     ${cardImageHtml(item)}
-    <h3>${localized(item.title)}</h3>
+    <h3><button type="button" class="card-open" aria-haspopup="dialog">${title}</button></h3>
+    ${summary}
     <div class="card-meta"><span>${subtitle(item)}</span><span class="date">${formatDate(item.date)}</span></div>
+    ${credential}
   `;
-  card.addEventListener("click", () => openModal(item));
-  card.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openModal(item);
-    }
-  });
+  card.querySelector(".card-open").addEventListener("click", () => openModal(item));
   return card;
 }
 
 function renderCards() {
-  const grid = document.getElementById("cardsGrid");
-  const emptyState = document.getElementById("emptyState");
-  const loadMoreBtn = document.getElementById("loadMoreBtn");
-  const fullList = getFilteredItems();
-  const list = fullList.slice(0, visibleCount);
+  const list = getFilteredItems();
+  renderEmptyState(list.length === 0);
+  if (IS_PROJECTS) renderGrid(list);
+  else renderYears(list);
+}
 
-  grid.innerHTML = "";
+// Dice qué se ha buscado y en qué filtro, para que se vea por qué no sale nada
+function renderEmptyState(empty) {
+  document.getElementById("emptyState").classList.toggle("hidden", !empty);
+  const query = currentSearch.trim();
+  document.getElementById("emptyMessage").textContent = t("emptyState") +
+    (query ? t("emptyFor")(query) : "") +
+    (groupFilter !== "all" ? t("emptyIn")(groupName(groupFilter)) : "") + ".";
+}
 
-  if (fullList.length === 0) {
-    emptyState.classList.remove("hidden");
-  } else {
-    emptyState.classList.add("hidden");
-  }
+function clearFilters() {
+  groupFilter = "all";
+  document.getElementById("groupFilter").value = "all";
+  clearSearch();
+}
 
-  loadMoreBtn.classList.toggle("hidden", visibleCount >= fullList.length);
-
-  list.forEach(cert => grid.appendChild(buildCard(cert)));
-
+function renderGrid(list) {
+  document.getElementById("cardsGrid").replaceChildren(...list.slice(0, visibleCount).map(buildCard));
+  document.getElementById("loadMoreBtn").classList.toggle("hidden", visibleCount >= list.length);
 }
 
 function loadMore() {
-  const grid = document.getElementById("cardsGrid");
-  const loadMoreBtn = document.getElementById("loadMoreBtn");
-  const fullList = getFilteredItems();
-  const previousCount = visibleCount;
   visibleCount += LOAD_MORE_STEP;
+  renderCards();
+}
 
-  const newCerts = fullList.slice(previousCount, visibleCount);
-  newCerts.forEach(cert => grid.appendChild(buildCard(cert)));
+function renderYears(list) {
+  const years = new Map();
+  list.forEach(item => {
+    const year = item.date.slice(0, 4);
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push(item);
+  });
+  document.getElementById("yearGroups").replaceChildren(
+    ...Array.from(years, ([year, items]) => buildYear(year, items))
+  );
+}
 
-  loadMoreBtn.classList.toggle("hidden", visibleCount >= fullList.length);
+function buildYear(year, items) {
+  const section = document.createElement("section");
+  section.className = "year-group";
+  section.setAttribute("aria-labelledby", `year-${year}`);
+  section.innerHTML = `
+    <div class="year-heading"><h2 id="year-${year}">${year}</h2><p>${t("yearCount")(items.length)}</p></div>
+    <div class="year-cards"></div>
+  `;
+  const grid = section.querySelector(".year-cards");
+  const cards = items.map(buildCard);
+  grid.append(...cards);
+
+  // Al buscar o filtrar se enseñan todos los resultados
+  const extra = cards.slice(YEAR_PREVIEW);
+  const filtering = groupFilter !== "all" || currentSearch.trim() !== "";
+  if (filtering || !extra.length) return section;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "btn year-toggle";
+  const update = () => {
+    const open = expandedYears.has(year);
+    extra.forEach(card => { card.hidden = !open; });
+    toggle.textContent = open ? t("collapseYear")(year) : t("showYear")(items.length, year);
+    toggle.setAttribute("aria-expanded", open);
+  };
+  toggle.addEventListener("click", () => {
+    const open = !expandedYears.has(year);
+    if (open) expandedYears.add(year);
+    else expandedYears.delete(year);
+    update();
+    if (open) extra[0].querySelector(".card-open").focus({ preventScroll: true });
+    else toggle.scrollIntoView({ block: "center" });
+  });
+  update();
+  section.append(toggle);
+  return section;
 }
 
 function galleryHtml(phoneShots) {
@@ -379,7 +460,7 @@ function openModal(cert) {
   ).join("");
   body.innerHTML = `
     ${cert.placeholder || !(cert.image || hasGallery) ? "" : hasGallery ? galleryHtml(cert.phoneShots) : cardImageHtml(cert)}
-    <h2>${localized(cert.title)}</h2>
+    <h2 id="modalTitle">${localized(cert.title)}</h2>
     <div class="issuer">${subtitle(cert)}</div>
     ${description ? `<p>${description}</p>` : ""}
     ${cert.note ? `<p class="note">${localized(cert.note)}</p>` : ""}
@@ -393,60 +474,22 @@ function openModal(cert) {
       btn.addEventListener("click", () => showShot(Number(btn.dataset.step)));
     });
   }
-  lastFocused = document.activeElement;
   // Al bloquear el scroll de la página, el hueco de su barra se compensa para que no salte
   const root = document.documentElement;
   document.body.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
   root.classList.add("modal-open");
-  overlay.classList.remove("hidden");
+  // showModal() retiene el foco dentro, cierra con Escape y al cerrar lo devuelve a la tarjeta
+  overlay.showModal();
   overlay.scrollTop = 0;
-  document.getElementById("modalClose").focus();
 }
 
 function closeModal() {
-  const overlay = document.getElementById("modalOverlay");
-  if (overlay.classList.contains("hidden")) return;
-  overlay.classList.add("hidden");
-  document.documentElement.classList.remove("modal-open");
-  document.body.style.paddingRight = "";
-  if (lastFocused) lastFocused.focus();
+  document.getElementById("modalOverlay").close();
 }
 
-function renderSearchSuggestions() {
-  const container = document.getElementById("searchSuggestions");
-  const query = currentSearch.trim().toLowerCase();
-  if (!query) {
-    container.classList.add("hidden");
-    container.innerHTML = "";
-    return;
-  }
-  const matches = ITEMS.filter(c =>
-    localized(c.title).toLowerCase().includes(query) || subtitle(c).toLowerCase().includes(query)
-  ).slice(0, 6);
-
-  if (matches.length === 0) {
-    container.classList.add("hidden");
-    container.innerHTML = "";
-    return;
-  }
-
-  container.innerHTML = matches.map(c => `<div data-id="${c.id}">${localized(c.title)} — <em>${subtitle(c)}</em></div>`).join("");
-  container.classList.remove("hidden");
-
-  container.querySelectorAll("div").forEach(el => {
-    el.addEventListener("click", () => {
-      const cert = ITEMS.find(c => c.id === el.dataset.id);
-      if (cert) {
-        const searchInput = document.getElementById("searchInput");
-        searchInput.value = localized(cert.title);
-        currentSearch = searchInput.value;
-        visibleCount = INITIAL_VISIBLE;
-        updateSearchClearVisibility();
-        renderCards();
-      }
-      container.classList.add("hidden");
-    });
-  });
+function onModalClosed() {
+  document.documentElement.classList.remove("modal-open");
+  document.body.style.paddingRight = "";
 }
 
 function updateSearchClearVisibility() {
@@ -459,31 +502,43 @@ function clearSearch() {
   currentSearch = "";
   visibleCount = INITIAL_VISIBLE;
   updateSearchClearVisibility();
-  document.getElementById("searchSuggestions").classList.add("hidden");
   renderCards();
   searchInput.focus();
 }
 
+const EASTER_EGG = "eva guapa";
 let easterEggAudioTimeout = null;
-let easterEggAudioUnlocked = false;
+let easterEggReady = false;
 
-function unlockEasterEggAudio() {
-  if (easterEggAudioUnlocked) return;
-  easterEggAudioUnlocked = true;
-  const audio = document.getElementById("easterEggAudio");
-  audio.muted = true;
-  audio.play().then(() => {
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = false;
-  }).catch(() => {
-    audio.muted = false;
+// La imagen y el audio pesan casi 900 KB: no se descargan hasta que hacen falta
+function loadEasterEgg() {
+  ["easterEggImage", "easterEggAudio"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.src) el.src = el.dataset.src;
   });
 }
 
+// Algunos móviles solo dejan sonar un audio si se ha iniciado al pulsar una tecla,
+// así que se prepara en silencio mientras se escribe la clave
+function prepareEasterEgg(typed) {
+  if (easterEggReady || typed.length < 5 || !EASTER_EGG.startsWith(typed)) return;
+  easterEggReady = true;
+  loadEasterEgg();
+  const audio = document.getElementById("easterEggAudio");
+  const isOpen = () => !document.getElementById("easterEggOverlay").classList.contains("hidden");
+  audio.muted = true;
+  audio.play().then(() => {
+    if (isOpen()) return;
+    audio.pause();
+    audio.currentTime = 0;
+  }).catch(() => {}).finally(() => { audio.muted = false; });
+}
+
 function openEasterEgg() {
+  loadEasterEgg();
   document.getElementById("easterEggOverlay").classList.remove("hidden");
   const audio = document.getElementById("easterEggAudio");
+  audio.muted = false;
   audio.currentTime = 0;
   audio.play().catch(err => console.warn("No se pudo reproducir el audio del easter egg:", err));
   clearTimeout(easterEggAudioTimeout);
@@ -517,17 +572,22 @@ function fixLocalLinks() {
 
 function initEvents() {
   document.getElementById("sortToggle").addEventListener("click", toggleSortOrder);
-  document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
-  document.getElementById("groupToggle").addEventListener("click", toggleGroupDropdown);
+  if (IS_PROJECTS) document.getElementById("loadMoreBtn").addEventListener("click", loadMore);
+  document.getElementById("groupFilter").addEventListener("change", e => {
+    groupFilter = e.target.value;
+    visibleCount = INITIAL_VISIBLE;
+    renderCards();
+  });
   document.getElementById("searchClear").addEventListener("click", clearSearch);
   document.getElementById("modalClose").addEventListener("click", closeModal);
-  document.getElementById("modalOverlay").addEventListener("click", e => {
-    if (e.target.id === "modalOverlay") closeModal();
+  document.getElementById("clearFilters").addEventListener("click", clearFilters);
+  const overlay = document.getElementById("modalOverlay");
+  overlay.addEventListener("close", onModalClosed);
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeModal();
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeModal();
-    const modalOpen = !document.getElementById("modalOverlay").classList.contains("hidden");
-    if (modalOpen && gallery.length > 1) {
+    if (overlay.open && gallery.length > 1) {
       if (e.key === "ArrowLeft") showShot(-1);
       if (e.key === "ArrowRight") showShot(1);
     }
@@ -539,21 +599,11 @@ function initEvents() {
     visibleCount = INITIAL_VISIBLE;
     updateSearchClearVisibility();
     renderCards();
-    renderSearchSuggestions();
-    if (currentSearch.trim().toLowerCase() === "eva guapa") {
-      openEasterEgg();
-    }
+    if (currentSearch.trim().toLowerCase() === EASTER_EGG) openEasterEgg();
   });
+  searchInput.addEventListener("keydown", () => prepareEasterEgg(searchInput.value.trim().toLowerCase()));
 
   document.getElementById("easterEggOverlay").addEventListener("click", closeEasterEgg);
-  document.addEventListener("click", e => {
-    if (!e.target.closest(".search-wrap")) {
-      document.getElementById("searchSuggestions").classList.add("hidden");
-    }
-    if (!e.target.closest(".group-filter-wrap")) {
-      document.getElementById("groupDropdown").classList.add("hidden");
-    }
-  });
 }
 
 function init() {
@@ -563,11 +613,9 @@ function init() {
   applyI18n();
   if (IS_HOME) return;
   renderStats();
-  renderGroupDropdown();
+  renderGroupFilter();
   renderCards();
   initEvents();
-  document.addEventListener("pointerdown", unlockEasterEggAudio, { once: true });
-  document.addEventListener("keydown", unlockEasterEggAudio, { once: true });
 }
 
 if ("scrollRestoration" in history) {

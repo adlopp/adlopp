@@ -41,16 +41,15 @@
     <div class="search-wrap">
       <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar proyectos...">
       <button id="searchClear" type="button" class="search-clear hidden" data-i18n-label="clearLabel" aria-label="Borrar búsqueda">&times;</button>
-      <div id="searchSuggestions" class="search-suggestions hidden"></div>
     </div>
     <button id="sortToggle" class="btn">
       <span id="sortIcon">↓</span> <span id="sortLabel" data-i18n="sortNewest">Más recientes</span>
     </button>
     <div class="group-filter-wrap">
-      <button id="groupToggle" type="button" class="btn">
-        <span id="groupLabel">Tipo de proyecto</span> <span>▾</span>
-      </button>
-      <div id="groupDropdown" class="search-suggestions hidden"></div>
+      <select id="groupFilter" class="btn" data-i18n-label="filterLabel" aria-label="Filtrar por tipo">
+        <option value="all">Todos los tipos</option>
+      </select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </div>
   </section>
 
@@ -60,7 +59,12 @@
     <button id="loadMoreBtn" type="button" class="btn hidden" data-i18n="loadMore">Cargar más</button>
   </div>
 
-  <p id="emptyState" class="empty-state hidden" data-i18n="emptyState">No se encontraron proyectos.</p>
+  <div id="emptyState" class="empty-state hidden">
+    <p id="emptyMessage"></p>
+    <div class="empty-actions">
+      <button id="clearFilters" type="button" class="btn" data-i18n="clearFilters">Borrar búsqueda y filtros</button>
+    </div>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -76,16 +80,16 @@
 </footer>
 
 <div id="easterEggOverlay" class="easter-egg-overlay hidden">
-  <img id="easterEggImage" src="assets/image.png" alt="">
-  <audio id="easterEggAudio" src="assets/easter-egg.mp3" preload="auto"></audio>
+  <img id="easterEggImage" data-src="assets/image.png" alt="">
+  <audio id="easterEggAudio" data-src="assets/easter-egg.mp3"></audio>
 </div>
 
-<div id="modalOverlay" class="modal-overlay hidden">
-  <div class="modal" role="dialog" aria-modal="true">
+<dialog id="modalOverlay" class="modal-overlay" aria-labelledby="modalTitle">
+  <div class="modal">
     <button id="modalClose" class="modal-close" data-i18n-label="closeLabel" aria-label="Cerrar">&times;</button>
     <div id="modalBody" class="modal-body"></div>
   </div>
-</div>
+</dialog>
 
 <script src="projects.js"></script>
 <script src="script.js"></script>

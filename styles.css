@@ -49,7 +49,7 @@ body {
 
 main { flex: 1; }
 
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 
 .hidden { display: none !important; }
 
@@ -344,39 +344,25 @@ button, input { font: inherit; }
 
 .group-filter-wrap { position: relative; }
 
-.search-suggestions {
+#groupFilter {
+  width: 100%;
+  padding-right: 36px;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.group-filter-wrap svg {
   position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 15;
-  max-height: 260px;
-  overflow-y: auto;
-  padding: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--shadow);
-}
-
-#groupDropdown {
-  right: auto;
-  width: max-content;
-  min-width: 100%;
-}
-
-.search-suggestions div {
-  padding: 8px 10px;
-  border-radius: 4px;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-
-.search-suggestions div:hover { background: var(--bg); }
-
-.search-suggestions em {
-  color: var(--text-muted);
-  font-style: normal;
+  top: 13px;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 /* Cards */
@@ -389,7 +375,47 @@ button, input { font: inherit; }
   gap: 16px;
 }
 
+/* Certificaciones: el año a la izquierda y sus tarjetas al lado */
+.year-groups {
+  max-width: var(--page);
+  margin: 32px auto 0;
+  padding: 0 var(--gutter) 56px;
+}
+
+.year-group {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 16px 24px;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+}
+
+.year-heading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.year-heading p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.year-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.year-toggle {
+  grid-column: 2;
+  justify-self: start;
+}
+
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -401,6 +427,62 @@ button, input { font: inherit; }
 }
 
 .card:hover { border-color: var(--accent); }
+.card[hidden] { display: none; }
+
+.card-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+/* Extiende el botón del título a toda la tarjeta */
+.card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.card-open:focus-visible { outline: none; }
+
+.card-open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.card-summary {
+  margin: -8px 0 16px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 -10px;
+  font-size: 0.88rem;
+}
+
+.card-link {
+  position: relative;
+  z-index: 1;
+  padding: 10px 0;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.card-link:hover { color: var(--accent-hover); }
 
 .logo-image {
   display: block;
@@ -463,8 +545,18 @@ button, input { font: inherit; }
 .empty-state {
   max-width: var(--page);
   margin: 0 auto;
-  padding: 0 var(--gutter) 60px;
-  color: var(--text-muted);
+  padding: 32px var(--gutter) 60px;
+}
+
+.empty-state p {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .load-more-wrap {
@@ -515,12 +607,19 @@ button, input { font: inherit; }
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   padding: 20px;
+  border: 0;
+  color: inherit;
   overflow-y: auto;
   background: rgba(16, 26, 22, 0.6);
 }
+
+.modal-overlay[open] { display: flex; }
+.modal-overlay::backdrop { background: none; }
 
 /* El scroll va en el fondo, no en la ficha: dentro, la barra dejaba una franja junto a la imagen */
 html.modal-open { overflow: hidden; }
@@ -695,6 +794,13 @@ html.modal-open { overflow: hidden; }
 
 /* Responsive breakpoints */
 @media (max-width: 760px) {
+  .year-group { grid-template-columns: minmax(0, 1fr); }
+  .year-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .year-toggle { grid-column: 1; }
   .intro {
     flex-direction: column;
     align-items: flex-start;
@@ -718,6 +824,7 @@ html.modal-open { overflow: hidden; }
     flex-basis: 100%;
     max-width: none;
   }
+  .group-filter-wrap { flex: 1 1 0; min-width: 0; }
   .cards-grid { grid-template-columns: 1fr; }
   .home-links { grid-template-columns: 1fr; }
 }
