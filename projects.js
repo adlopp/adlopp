@@ -165,5 +165,23 @@ const PROJECTS = [
       es: "Es una marca propia y un proyecto en marcha. Además de ofrecer una herramienta útil, me sirve para trabajar el SEO de una web nueva en el mercado estadounidense y ver cómo evoluciona. El código es privado.",
       en: "This is my own brand and an ongoing project. Besides offering a useful tool, it lets me work on the SEO of a new website in the US market and see how it evolves. The source code is private."
     }
+  },
+  {
+    id: "foto-lucia",
+    title: { es: "Foto Lucía", en: "Foto Lucía" },
+    type: "web",
+    tech: "Astro, TypeScript, CSS",
+    date: "2026-09-24",
+    demoUrl: "https://fotolucia.github.io/",
+    image: "assets/foto-lucia.webp",
+    images: ["assets/foto-lucia-1.webp", "assets/foto-lucia-2.webp", "assets/foto-lucia-3.webp", "assets/foto-lucia-4.webp"],
+    description: {
+      es: "Web de fotografía con blog, pensada para ver las fotos y conocer las historias que hay detrás. Tiene galerías por temas con visor a pantalla completa, modo nocturno y traducción al inglés. Incluye un panel de administración propio para gestionar fotos y entradas sin tocar código. Está publicada en GitHub Pages, sin servidor propio ni coste de alojamiento.",
+      en: "A photography website with a blog, designed for viewing the photos and discovering the stories behind them. It has themed galleries with a full-screen viewer, a dark mode and an English translation. It includes a custom admin panel for managing photos and posts without touching any code. It is published on GitHub Pages, with no server of its own and no hosting costs."
+    },
+    note: {
+      es: "Está en desarrollo: el nombre, el diseño, que por ahora es sobrio, y las fotos son provisionales y pueden cambiar.",
+      en: "This site is in development: the name, the design, which is understated for now, and the photos are provisional and may change."
+    }
   }
 ];
